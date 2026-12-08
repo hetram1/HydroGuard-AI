@@ -10,7 +10,7 @@ It diagnoses **internal hydraulic pump leakage** on the UCI *Condition Monitorin
 
 1. [Project Overview & Problem Statement](#1-project-overview--problem-statement)
 2. [Dataset & Experimental Setup](#2-dataset--experimental-setup)
-3. [System Architecture](#3-system-architecture)
+3. [System Architecture & Dashboard Preview](#3-system-architecture--dashboard-preview)
 4. [Engineering Principles & Sensor Location Verification](#4-engineering-principles--sensor-location-verification)
 5. [Machine Learning Methodology & Residual Leakage Audit](#5-machine-learning-methodology--residual-leakage-audit)
 6. [Agentic AI Workflow (LangChain + LangGraph + Ollama + RAG)](#6-agentic-ai-workflow-langchain--langgraph--ollama--rag)
@@ -56,7 +56,7 @@ HydroGuard AI pairs **blockwise-validated ML selected strictly via training CV**
 
 ---
 
-## 3. System Architecture
+## 3. System Architecture & Dashboard Preview
 
 ```text
 data/raw/*.txt  (UCI Archive / Zenodo)
@@ -80,6 +80,22 @@ src/train.py                        src/engineering.py              src/retrieva
                                                             ▼
                                                      app.py (Minimal Streamlit Dashboard)
 ```
+
+### Dashboard Preview
+
+Real 1920×1080 screenshots captured from the live Streamlit application (`http://localhost:8501`) running with held-out UCI operating cycles and local Ollama (`qwen2.5:7b`):
+
+#### Cycle Diagnosis & Multi-Rate Sensor Waveforms (Held-Out Cycle 477)
+![Cycle Diagnosis & Sensors](docs/images/cycle_diagnosis.png)
+
+#### Deterministic Physics Calculations & Explicit Exclusions (Held-Out Cycle 477)
+![Engineering Calculations](docs/images/engineering_calculations.png)
+
+#### Live LangGraph Agent (`qwen2.5:7b`) & Tool Execution History (Held-Out Cycle 477)
+![Agent Chat & Tool History](docs/images/agent_chat.png)
+
+#### Blockwise Model Comparison & Residual Leakage Audit
+![Model Evaluation](docs/images/model_evaluation.png)
 
 ---
 

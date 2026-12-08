@@ -76,7 +76,7 @@ def _plot_cycle_signals(cycle_id: int) -> go.Figure:
     for ts_col in ["TS1", "TS2", "TS3", "TS4"]:
         fig.add_trace(go.Scatter(x=df_1hz["time_s"], y=df_1hz[ts_col], name=f"{ts_col} (°C)"), row=2, col=2)
 
-    fig.update_layout(height=540, margin=dict(l=30, r=20, t=40, b=30), legend=dict(orientation="h", y=-0.15))
+    fig.update_layout(height=420, margin=dict(l=30, r=20, t=35, b=20), legend=dict(orientation="h", y=-0.16))
     fig.update_xaxes(title_text="Time (s)")
     return fig
 
@@ -150,7 +150,7 @@ def main() -> None:
         with col_pred:
             st.subheader("Predicted Pump Condition")
             st.caption(f"Model: **{pred.get('selected_model', 'Selected Classifier')}** ({pred.get('selection_basis', '')})")
-            m1, m2, m3 = st.columns(3)
+            m1, m2, m3 = st.columns([1.5, 1.0, 0.9])
             m1.metric("Prediction", pred["predicted_label"])
             m2.metric("Top Confidence", f"{pred['max_confidence'] * 100:.1f}%")
             m3.metric("Uncertainty", pred["uncertainty_level"].capitalize())
@@ -175,8 +175,8 @@ def main() -> None:
                 )
             )
             fig_conf.update_layout(
-                height=210,
-                xaxis=dict(range=[0, 1.05], title="Class Vote Proportion (Uncalibrated Confidence Score)"),
+                height=190,
+                xaxis=dict(range=[0, 1.05], title="Model Confidence Score (Uncalibrated Probability)"),
                 margin=dict(l=20, r=20, t=10, b=30),
             )
             st.plotly_chart(fig_conf, width="stretch")
