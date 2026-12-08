@@ -1,0 +1,361 @@
+{
+  "num_cycles": 2205,
+  "num_features": 102,
+  "feature_columns": [
+    "PS1_mean",
+    "PS1_std",
+    "PS1_min",
+    "PS1_max",
+    "PS1_rms",
+    "PS1_range",
+    "PS2_mean",
+    "PS2_std",
+    "PS2_min",
+    "PS2_max",
+    "PS2_rms",
+    "PS2_range",
+    "PS3_mean",
+    "PS3_std",
+    "PS3_min",
+    "PS3_max",
+    "PS3_rms",
+    "PS3_range",
+    "PS4_mean",
+    "PS4_std",
+    "PS4_min",
+    "PS4_max",
+    "PS4_rms",
+    "PS4_range",
+    "PS5_mean",
+    "PS5_std",
+    "PS5_min",
+    "PS5_max",
+    "PS5_rms",
+    "PS5_range",
+    "PS6_mean",
+    "PS6_std",
+    "PS6_min",
+    "PS6_max",
+    "PS6_rms",
+    "PS6_range",
+    "EPS1_mean",
+    "EPS1_std",
+    "EPS1_min",
+    "EPS1_max",
+    "EPS1_rms",
+    "EPS1_range",
+    "FS1_mean",
+    "FS1_std",
+    "FS1_min",
+    "FS1_max",
+    "FS1_rms",
+    "FS1_range",
+    "FS2_mean",
+    "FS2_std",
+    "FS2_min",
+    "FS2_max",
+    "FS2_rms",
+    "FS2_range",
+    "TS1_mean",
+    "TS1_std",
+    "TS1_min",
+    "TS1_max",
+    "TS1_rms",
+    "TS1_range",
+    "TS2_mean",
+    "TS2_std",
+    "TS2_min",
+    "TS2_max",
+    "TS2_rms",
+    "TS2_range",
+    "TS3_mean",
+    "TS3_std",
+    "TS3_min",
+    "TS3_max",
+    "TS3_rms",
+    "TS3_range",
+    "TS4_mean",
+    "TS4_std",
+    "TS4_min",
+    "TS4_max",
+    "TS4_rms",
+    "TS4_range",
+    "VS1_mean",
+    "VS1_std",
+    "VS1_min",
+    "VS1_max",
+    "VS1_rms",
+    "VS1_range",
+    "CE_mean",
+    "CE_std",
+    "CE_min",
+    "CE_max",
+    "CE_rms",
+    "CE_range",
+    "CP_mean",
+    "CP_std",
+    "CP_min",
+    "CP_max",
+    "CP_rms",
+    "CP_range",
+    "SE_mean",
+    "SE_std",
+    "SE_min",
+    "SE_max",
+    "SE_rms",
+    "SE_range"
+  ],
+  "metadata_columns": [
+    "cycle_id",
+    "pump_block_id",
+    "joint_block_id",
+    "cooler_condition",
+    "valve_condition",
+    "pump_leakage",
+    "accumulator_pressure",
+    "stable_flag",
+    "pump_leakage_label"
+  ],
+  "pump_leakage_counts": {
+    "0": 1221,
+    "1": 492,
+    "2": 492
+  },
+  "stable_flag_counts": {
+    "0": 1449,
+    "1": 756
+  },
+  "num_pump_blocks": 37,
+  "num_joint_blocks": 194,
+  "lag1_autocorrelation": {
+    "TS1_mean": 0.99992,
+    "FS1_mean": 0.81042,
+    "PS1_mean": 0.71588,
+    "PS2_mean": 0.71992,
+    "EPS1_mean": 0.78892,
+    "SE_mean": 0.80457
+  },
+  "sensor_validation": {
+    "PS1": {
+      "quantity": "Pressure",
+      "unit": "bar",
+      "sampling_hz": 100,
+      "shape": [
+        2205,
+        6000
+      ],
+      "missing_count": 0,
+      "global_min": 133.13,
+      "global_mean": 160.48531465910807,
+      "global_max": 191.92
+    },
+    "PS2": {
+      "quantity": "Pressure",
+      "unit": "bar",
+      "sampling_hz": 100,
+      "shape": [
+        2205,
+        6000
+      ],
+      "missing_count": 0,
+      "global_min": 0.0,
+      "global_mean": 109.37990624444446,
+      "global_max": 167.77
+    },
+    "PS3": {
+      "quantity": "Pressure",
+      "unit": "bar",
+      "sampling_hz": 100,
+      "shape": [
+        2205,
+        6000
+      ],
+      "missing_count": 0,
+      "global_min": 0.0,
+      "global_mean": 1.7532274975812545,
+      "global_max": 18.828
+    },
+    "PS4": {
+      "quantity": "Pressure",
+      "unit": "bar",
+      "sampling_hz": 100,
+      "shape": [
+        2205,
+        6000
+      ],
+      "missing_count": 0,
+      "global_min": 0.0,
+      "global_mean": 2.600265957898715,
+      "global_max": 10.266
+    },
+    "PS5": {
+      "quantity": "Pressure",
+      "unit": "bar",
+      "sampling_hz": 100,
+      "shape": [
+        2205,
+        6000
+      ],
+      "missing_count": 0,
+      "global_min": 8.318,
+      "global_mean": 9.16332008654573,
+      "global_max": 10.041
+    },
+    "PS6": {
+      "quantity": "Pressure",
+      "unit": "bar",
+      "sampling_hz": 100,
+      "shape": [
+        2205,
+        6000
+      ],
+      "missing_count": 0,
+      "global_min": 8.268,
+      "global_mean": 9.079362750718065,
+      "global_max": 9.91
+    },
+    "EPS1": {
+      "quantity": "Motor power",
+      "unit": "W",
+      "sampling_hz": 100,
+      "shape": [
+        2205,
+        6000
+      ],
+      "missing_count": 0,
+      "global_min": 2097.8,
+      "global_mean": 2495.5092025547997,
+      "global_max": 2995.2
+    },
+    "FS1": {
+      "quantity": "Volume flow",
+      "unit": "l/min",
+      "sampling_hz": 10,
+      "shape": [
+        2205,
+        600
+      ],
+      "missing_count": 0,
+      "global_min": 0.0,
+      "global_mean": 6.1985493620559335,
+      "global_max": 20.479
+    },
+    "FS2": {
+      "quantity": "Volume flow",
+      "unit": "l/min",
+      "sampling_hz": 10,
+      "shape": [
+        2205,
+        600
+      ],
+      "missing_count": 0,
+      "global_min": 8.764,
+      "global_mean": 9.649453040816326,
+      "global_max": 10.453
+    },
+    "TS1": {
+      "quantity": "Temperature",
+      "unit": "\u00b0C",
+      "sampling_hz": 1,
+      "shape": [
+        2205,
+        60
+      ],
+      "missing_count": 0,
+      "global_min": 34.984,
+      "global_mean": 45.42456672713529,
+      "global_max": 58.207
+    },
+    "TS2": {
+      "quantity": "Temperature",
+      "unit": "\u00b0C",
+      "sampling_hz": 1,
+      "shape": [
+        2205,
+        60
+      ],
+      "missing_count": 0,
+      "global_min": 40.707,
+      "global_mean": 50.36597854119426,
+      "global_max": 62.176
+    },
+    "TS3": {
+      "quantity": "Temperature",
+      "unit": "\u00b0C",
+      "sampling_hz": 1,
+      "shape": [
+        2205,
+        60
+      ],
+      "missing_count": 0,
+      "global_min": 38.145,
+      "global_mean": 47.662121481481485,
+      "global_max": 59.539
+    },
+    "TS4": {
+      "quantity": "Temperature",
+      "unit": "\u00b0C",
+      "sampling_hz": 1,
+      "shape": [
+        2205,
+        60
+      ],
+      "missing_count": 0,
+      "global_min": 30.355,
+      "global_mean": 40.73565407407408,
+      "global_max": 53.145
+    },
+    "VS1": {
+      "quantity": "Vibration",
+      "unit": "mm/s",
+      "sampling_hz": 1,
+      "shape": [
+        2205,
+        60
+      ],
+      "missing_count": 0,
+      "global_min": 0.483,
+      "global_mean": 0.6133153439153439,
+      "global_max": 2.546
+    },
+    "CE": {
+      "quantity": "Cooling efficiency (virtual)",
+      "unit": "%",
+      "sampling_hz": 1,
+      "shape": [
+        2205,
+        60
+      ],
+      "missing_count": 0,
+      "global_min": 17.042,
+      "global_mean": 31.299077127739984,
+      "global_max": 48.777
+    },
+    "CP": {
+      "quantity": "Cooling power (virtual)",
+      "unit": "kW",
+      "sampling_hz": 1,
+      "shape": [
+        2205,
+        60
+      ],
+      "missing_count": 0,
+      "global_min": 1.016,
+      "global_mean": 1.8083985034013605,
+      "global_max": 2.909
+    },
+    "SE": {
+      "quantity": "Efficiency factor (virtual)",
+      "unit": "%",
+      "sampling_hz": 1,
+      "shape": [
+        2205,
+        60
+      ],
+      "missing_count": 0,
+      "global_min": 0.0,
+      "global_mean": 55.28789960695389,
+      "global_max": 100.6
+    }
+  }
+}
