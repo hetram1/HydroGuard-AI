@@ -1,16 +1,15 @@
-"""Tests for leakage-free blockwise splitting, model artifacts, and evaluation."""
+"""Tests for leakage-free blockwise splitting, 102 vs 84 feature comparison, and training-CV selection."""
 
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import joblib
 import numpy as np
 from sklearn.metrics import accuracy_score, f1_score
 
 from src.config import MODELS_DIR
-from src.preprocessing import FEATURE_COLUMNS, load_processed_dataset
+from src.preprocessing import FEATURE_COLUMNS, PHYSICAL_FEATURE_COLUMNS, load_processed_dataset
 
 
 def test_blockwise_split_has_zero_group_overlap_and_full_class_coverage() -> None:
@@ -31,25 +30,44 @@ def test_blockwise_split_has_zero_group_overlap_and_full_class_coverage() -> Non
     assert set(meta["cooler_distribution"]["test"].keys()) == {"3", "20", "100"}
 
 
-def test_saved_models_reproduce_reported_held_out_metrics() -> None:
+def test_102_vs_84_models_and_training_cv_selection() -> None:
     meta = json.loads((MODELS_DIR / "model_metadata.json").read_text(encoding="utf-8"))
+    comps = meta["model_comparisons"]
+    assert set(comps.keys()) == {"rf_102", "logreg_102", "rf_84", "logreg_84"}
+    assert len(PHYSICAL_FEATURE_COLUMNS) == 84
+    assert len(FEATURE_COLUMNS) == 102
+
+    # Confirm final model selection uses training CV macro F1 rather than held-out test metrics
+    expected_winner = max(comps.keys(), key=lambda k: comps[k]["train_cv"]["macro_f1_mean"])
+    assert meta["selected_model_key"] == expected_winner
+
     df = load_processed_dataset()
     test_df = df[df["cycle_id"].isin(meta["test_cycle_ids"])]
-    X_test = test_df[FEATURE_COLUMNS].to_numpy(dtype=np.float64)
     y_test = test_df["pump_leakage"].to_numpy(dtype=np.int64)
 
-    rf_model = joblib.load(MODELS_DIR / "pump_rf_model.joblib")
-    rf_pred = rf_model.predict(X_test)
-    rf_proba = rf_model.predict_proba(X_test)
+    for key, info in comps.items():
+        cols = FEATURE_COLUMNS if info["feature_set"] == "all_102" else PHYSICAL_FEATURE_COLUMNS
+        X_test = test_df[cols].to_numpy(dtype=np.float64)
+        model = joblib.load(MODELS_DIR / info["artifact_filename"])
+        pred = model.predict(X_test)
+        proba = model.predict_proba(X_test)
+        assert proba.shape == (len(test_df), 3)
+        assert np.allclose(proba.sum(axis=1), 1.0)
+        assert round(float(accuracy_score(y_test, pred)), 4) == info["held_out_test"]["accuracy"]
+        assert round(float(f1_score(y_test, pred, average="macro")), 4) == info["held_out_test"]["macro_f1"]
 
-    assert rf_proba.shape == (len(test_df), 3)
-    assert np.allclose(rf_proba.sum(axis=1), 1.0)
-    assert round(float(accuracy_score(y_test, rf_pred)), 4) == meta["random_forest_test_metrics"]["accuracy"]
-    assert round(float(f1_score(y_test, rf_pred, average="macro")), 4) == meta["random_forest_test_metrics"]["macro_f1"]
+    selected_model = joblib.load(MODELS_DIR / meta["selected_model_artifact"])
+    sel_cols = meta["selected_model_feature_columns"]
+    sel_pred = selected_model.predict(test_df[sel_cols].to_numpy(dtype=np.float64))
+    assert round(float(f1_score(y_test, sel_pred, average="macro")), 4) == meta["selected_model_test_metrics"]["macro_f1"]
 
-    lr_model = joblib.load(MODELS_DIR / "pump_logreg_baseline.joblib")
-    lr_pred = lr_model.predict(X_test)
-    assert round(float(accuracy_score(y_test, lr_pred)), 4) == meta["logistic_regression_test_metrics"]["accuracy"]
+
+def test_residual_leakage_audit_recorded() -> None:
+    meta = json.loads((MODELS_DIR / "model_metadata.json").read_text(encoding="utf-8"))
+    audit = meta["residual_leakage_audit"]
+    assert set(audit["models"].keys()) == {"rf_102", "logreg_102", "rf_84", "logreg_84"}
+    nn = audit["nearest_neighbor_similarity_physical84"]
+    assert nn["blockwise_split_median"] < nn["random_split_median"]
 
 
 def test_healthy_baselines_only_use_healthy_training_cycles() -> None:

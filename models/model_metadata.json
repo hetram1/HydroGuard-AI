@@ -1,7 +1,115 @@
 {
   "random_seed": 42,
-  "primary_model": "RandomForestClassifier (with training-only VarianceThreshold + SelectFromModel)",
-  "baseline_model": "LogisticRegression (with training-only VarianceThreshold + StandardScaler)",
+  "selection_criterion": "Maximum 4-fold blockwise training-CV macro F1 (held-out test set untouched during selection).",
+  "selected_model_key": "logreg_102",
+  "selected_model_display_name": "Logistic Regression (All 102 Features)",
+  "selected_model_artifact": "pump_selected_model.joblib",
+  "selected_model_feature_columns": [
+    "PS1_mean",
+    "PS1_std",
+    "PS1_min",
+    "PS1_max",
+    "PS1_rms",
+    "PS1_range",
+    "PS2_mean",
+    "PS2_std",
+    "PS2_min",
+    "PS2_max",
+    "PS2_rms",
+    "PS2_range",
+    "PS3_mean",
+    "PS3_std",
+    "PS3_min",
+    "PS3_max",
+    "PS3_rms",
+    "PS3_range",
+    "PS4_mean",
+    "PS4_std",
+    "PS4_min",
+    "PS4_max",
+    "PS4_rms",
+    "PS4_range",
+    "PS5_mean",
+    "PS5_std",
+    "PS5_min",
+    "PS5_max",
+    "PS5_rms",
+    "PS5_range",
+    "PS6_mean",
+    "PS6_std",
+    "PS6_min",
+    "PS6_max",
+    "PS6_rms",
+    "PS6_range",
+    "EPS1_mean",
+    "EPS1_std",
+    "EPS1_min",
+    "EPS1_max",
+    "EPS1_rms",
+    "EPS1_range",
+    "FS1_mean",
+    "FS1_std",
+    "FS1_min",
+    "FS1_max",
+    "FS1_rms",
+    "FS1_range",
+    "FS2_mean",
+    "FS2_std",
+    "FS2_min",
+    "FS2_max",
+    "FS2_rms",
+    "FS2_range",
+    "TS1_mean",
+    "TS1_std",
+    "TS1_min",
+    "TS1_max",
+    "TS1_rms",
+    "TS1_range",
+    "TS2_mean",
+    "TS2_std",
+    "TS2_min",
+    "TS2_max",
+    "TS2_rms",
+    "TS2_range",
+    "TS3_mean",
+    "TS3_std",
+    "TS3_min",
+    "TS3_max",
+    "TS3_rms",
+    "TS3_range",
+    "TS4_mean",
+    "TS4_std",
+    "TS4_min",
+    "TS4_max",
+    "TS4_rms",
+    "TS4_range",
+    "VS1_mean",
+    "VS1_std",
+    "VS1_min",
+    "VS1_max",
+    "VS1_rms",
+    "VS1_range",
+    "CE_mean",
+    "CE_std",
+    "CE_min",
+    "CE_max",
+    "CE_rms",
+    "CE_range",
+    "CP_mean",
+    "CP_std",
+    "CP_min",
+    "CP_max",
+    "CP_rms",
+    "CP_range",
+    "SE_mean",
+    "SE_std",
+    "SE_min",
+    "SE_max",
+    "SE_rms",
+    "SE_range"
+  ],
+  "primary_model": "Logistic Regression (All 102 Features)",
+  "baseline_model": "Random Forest (All 102 Features)",
   "split_strategy": "Blockwise StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42) grouped by contiguous pump_block_id (37 blocks) to prevent neighboring-cycle leakage.",
   "feature_columns": [
     "PS1_mean",
@@ -107,6 +215,92 @@
     "SE_rms",
     "SE_range"
   ],
+  "physical_feature_columns": [
+    "PS1_mean",
+    "PS1_std",
+    "PS1_min",
+    "PS1_max",
+    "PS1_rms",
+    "PS1_range",
+    "PS2_mean",
+    "PS2_std",
+    "PS2_min",
+    "PS2_max",
+    "PS2_rms",
+    "PS2_range",
+    "PS3_mean",
+    "PS3_std",
+    "PS3_min",
+    "PS3_max",
+    "PS3_rms",
+    "PS3_range",
+    "PS4_mean",
+    "PS4_std",
+    "PS4_min",
+    "PS4_max",
+    "PS4_rms",
+    "PS4_range",
+    "PS5_mean",
+    "PS5_std",
+    "PS5_min",
+    "PS5_max",
+    "PS5_rms",
+    "PS5_range",
+    "PS6_mean",
+    "PS6_std",
+    "PS6_min",
+    "PS6_max",
+    "PS6_rms",
+    "PS6_range",
+    "EPS1_mean",
+    "EPS1_std",
+    "EPS1_min",
+    "EPS1_max",
+    "EPS1_rms",
+    "EPS1_range",
+    "FS1_mean",
+    "FS1_std",
+    "FS1_min",
+    "FS1_max",
+    "FS1_rms",
+    "FS1_range",
+    "FS2_mean",
+    "FS2_std",
+    "FS2_min",
+    "FS2_max",
+    "FS2_rms",
+    "FS2_range",
+    "TS1_mean",
+    "TS1_std",
+    "TS1_min",
+    "TS1_max",
+    "TS1_rms",
+    "TS1_range",
+    "TS2_mean",
+    "TS2_std",
+    "TS2_min",
+    "TS2_max",
+    "TS2_rms",
+    "TS2_range",
+    "TS3_mean",
+    "TS3_std",
+    "TS3_min",
+    "TS3_max",
+    "TS3_rms",
+    "TS3_range",
+    "TS4_mean",
+    "TS4_std",
+    "TS4_min",
+    "TS4_max",
+    "TS4_rms",
+    "TS4_range",
+    "VS1_mean",
+    "VS1_std",
+    "VS1_min",
+    "VS1_max",
+    "VS1_rms",
+    "VS1_range"
+  ],
   "selected_features": [
     "PS1_mean",
     "PS1_std",
@@ -118,41 +312,90 @@
     "PS2_std",
     "PS2_max",
     "PS2_rms",
+    "PS2_range",
     "PS3_mean",
     "PS3_std",
+    "PS3_max",
     "PS3_rms",
+    "PS3_range",
+    "PS4_mean",
+    "PS4_std",
+    "PS4_min",
+    "PS4_max",
+    "PS4_rms",
+    "PS4_range",
+    "PS5_mean",
+    "PS5_std",
+    "PS5_min",
+    "PS5_max",
     "PS5_rms",
+    "PS5_range",
     "PS6_mean",
+    "PS6_std",
+    "PS6_min",
     "PS6_max",
     "PS6_rms",
+    "PS6_range",
     "EPS1_mean",
     "EPS1_std",
     "EPS1_min",
     "EPS1_max",
     "EPS1_rms",
+    "EPS1_range",
     "FS1_mean",
     "FS1_std",
+    "FS1_min",
+    "FS1_max",
     "FS1_rms",
+    "FS1_range",
     "FS2_mean",
+    "FS2_std",
+    "FS2_min",
+    "FS2_max",
+    "FS2_rms",
+    "FS2_range",
     "TS1_mean",
+    "TS1_std",
     "TS1_min",
+    "TS1_max",
     "TS1_rms",
+    "TS1_range",
     "TS2_mean",
+    "TS2_std",
     "TS2_min",
     "TS2_max",
     "TS2_rms",
+    "TS2_range",
     "TS3_mean",
+    "TS3_std",
     "TS3_min",
     "TS3_max",
+    "TS3_rms",
+    "TS3_range",
+    "TS4_mean",
+    "TS4_std",
+    "TS4_min",
     "TS4_max",
     "TS4_rms",
+    "TS4_range",
     "VS1_mean",
     "VS1_std",
     "VS1_min",
     "VS1_max",
     "VS1_rms",
     "VS1_range",
+    "CE_mean",
+    "CE_std",
+    "CE_min",
+    "CE_max",
+    "CE_rms",
+    "CE_range",
+    "CP_mean",
+    "CP_std",
+    "CP_min",
+    "CP_max",
     "CP_rms",
+    "CP_range",
     "SE_mean",
     "SE_std",
     "SE_max",
@@ -2399,6 +2642,1024 @@
       "100": 292
     }
   },
+  "model_comparisons": {
+    "rf_102": {
+      "display_name": "Random Forest (All 102 Features)",
+      "feature_set": "all_102",
+      "num_input_features": 102,
+      "num_active_features": 50,
+      "selected_features": [
+        "PS1_mean",
+        "PS1_std",
+        "PS1_min",
+        "PS1_max",
+        "PS1_rms",
+        "PS1_range",
+        "PS2_mean",
+        "PS2_std",
+        "PS2_max",
+        "PS2_rms",
+        "PS3_mean",
+        "PS3_std",
+        "PS3_rms",
+        "PS5_rms",
+        "PS6_mean",
+        "PS6_max",
+        "PS6_rms",
+        "EPS1_mean",
+        "EPS1_std",
+        "EPS1_min",
+        "EPS1_max",
+        "EPS1_rms",
+        "FS1_mean",
+        "FS1_std",
+        "FS1_rms",
+        "FS2_mean",
+        "TS1_mean",
+        "TS1_min",
+        "TS1_rms",
+        "TS2_mean",
+        "TS2_min",
+        "TS2_max",
+        "TS2_rms",
+        "TS3_mean",
+        "TS3_min",
+        "TS3_max",
+        "TS4_max",
+        "TS4_rms",
+        "VS1_mean",
+        "VS1_std",
+        "VS1_min",
+        "VS1_max",
+        "VS1_rms",
+        "VS1_range",
+        "CP_rms",
+        "SE_mean",
+        "SE_std",
+        "SE_max",
+        "SE_rms",
+        "SE_range"
+      ],
+      "artifact_filename": "pump_rf_model.joblib",
+      "train_cv": {
+        "accuracy_mean": 0.856,
+        "accuracy_std": 0.0694,
+        "macro_f1_mean": 0.7846,
+        "macro_f1_std": 0.1066
+      },
+      "held_out_test": {
+        "accuracy": 0.9474,
+        "macro_precision": 0.9245,
+        "macro_recall": 0.935,
+        "macro_f1": 0.9214,
+        "weighted_f1": 0.9479,
+        "multiclass_brier_score": 0.0864,
+        "log_loss": 0.1529,
+        "confusion_matrix": [
+          [
+            251,
+            0,
+            0
+          ],
+          [
+            0,
+            82,
+            0
+          ],
+          [
+            0,
+            24,
+            99
+          ]
+        ],
+        "per_class": {
+          "No leakage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1_score": 1.0,
+            "support": 251
+          },
+          "Weak leakage": {
+            "precision": 0.7736,
+            "recall": 1.0,
+            "f1_score": 0.8723,
+            "support": 82
+          },
+          "Severe leakage": {
+            "precision": 1.0,
+            "recall": 0.8049,
+            "f1_score": 0.8919,
+            "support": 123
+          }
+        }
+      },
+      "top_drivers": [
+        {
+          "feature": "FS1_rms",
+          "importance": 0.14648,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "SE_rms",
+          "importance": 0.14584,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "FS1_mean",
+          "importance": 0.12356,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "SE_mean",
+          "importance": 0.09307,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "SE_std",
+          "importance": 0.07143,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "SE_range",
+          "importance": 0.04437,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "SE_max",
+          "importance": 0.03395,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "FS1_std",
+          "importance": 0.02664,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "EPS1_rms",
+          "importance": 0.02294,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "EPS1_mean",
+          "importance": 0.02199,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "PS1_max",
+          "importance": 0.02131,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "EPS1_min",
+          "importance": 0.02074,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "PS3_mean",
+          "importance": 0.01786,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "EPS1_max",
+          "importance": 0.01676,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "PS3_rms",
+          "importance": 0.0167,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "PS1_min",
+          "importance": 0.01126,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "VS1_max",
+          "importance": 0.01026,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "TS2_rms",
+          "importance": 0.01011,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "PS1_mean",
+          "importance": 0.0095,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "VS1_rms",
+          "importance": 0.0085,
+          "metric": "gini_importance"
+        }
+      ]
+    },
+    "logreg_102": {
+      "display_name": "Logistic Regression (All 102 Features)",
+      "feature_set": "all_102",
+      "num_input_features": 102,
+      "num_active_features": 99,
+      "selected_features": [
+        "PS1_mean",
+        "PS1_std",
+        "PS1_min",
+        "PS1_max",
+        "PS1_rms",
+        "PS1_range",
+        "PS2_mean",
+        "PS2_std",
+        "PS2_max",
+        "PS2_rms",
+        "PS2_range",
+        "PS3_mean",
+        "PS3_std",
+        "PS3_max",
+        "PS3_rms",
+        "PS3_range",
+        "PS4_mean",
+        "PS4_std",
+        "PS4_min",
+        "PS4_max",
+        "PS4_rms",
+        "PS4_range",
+        "PS5_mean",
+        "PS5_std",
+        "PS5_min",
+        "PS5_max",
+        "PS5_rms",
+        "PS5_range",
+        "PS6_mean",
+        "PS6_std",
+        "PS6_min",
+        "PS6_max",
+        "PS6_rms",
+        "PS6_range",
+        "EPS1_mean",
+        "EPS1_std",
+        "EPS1_min",
+        "EPS1_max",
+        "EPS1_rms",
+        "EPS1_range",
+        "FS1_mean",
+        "FS1_std",
+        "FS1_min",
+        "FS1_max",
+        "FS1_rms",
+        "FS1_range",
+        "FS2_mean",
+        "FS2_std",
+        "FS2_min",
+        "FS2_max",
+        "FS2_rms",
+        "FS2_range",
+        "TS1_mean",
+        "TS1_std",
+        "TS1_min",
+        "TS1_max",
+        "TS1_rms",
+        "TS1_range",
+        "TS2_mean",
+        "TS2_std",
+        "TS2_min",
+        "TS2_max",
+        "TS2_rms",
+        "TS2_range",
+        "TS3_mean",
+        "TS3_std",
+        "TS3_min",
+        "TS3_max",
+        "TS3_rms",
+        "TS3_range",
+        "TS4_mean",
+        "TS4_std",
+        "TS4_min",
+        "TS4_max",
+        "TS4_rms",
+        "TS4_range",
+        "VS1_mean",
+        "VS1_std",
+        "VS1_min",
+        "VS1_max",
+        "VS1_rms",
+        "VS1_range",
+        "CE_mean",
+        "CE_std",
+        "CE_min",
+        "CE_max",
+        "CE_rms",
+        "CE_range",
+        "CP_mean",
+        "CP_std",
+        "CP_min",
+        "CP_max",
+        "CP_rms",
+        "CP_range",
+        "SE_mean",
+        "SE_std",
+        "SE_max",
+        "SE_rms",
+        "SE_range"
+      ],
+      "artifact_filename": "pump_logreg_baseline.joblib",
+      "train_cv": {
+        "accuracy_mean": 0.8942,
+        "accuracy_std": 0.0455,
+        "macro_f1_mean": 0.8535,
+        "macro_f1_std": 0.07
+      },
+      "held_out_test": {
+        "accuracy": 0.9825,
+        "macro_precision": 0.9729,
+        "macro_recall": 0.9729,
+        "macro_f1": 0.9729,
+        "weighted_f1": 0.9825,
+        "multiclass_brier_score": 0.0311,
+        "log_loss": 0.0796,
+        "confusion_matrix": [
+          [
+            251,
+            0,
+            0
+          ],
+          [
+            0,
+            78,
+            4
+          ],
+          [
+            0,
+            4,
+            119
+          ]
+        ],
+        "per_class": {
+          "No leakage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1_score": 1.0,
+            "support": 251
+          },
+          "Weak leakage": {
+            "precision": 0.9512,
+            "recall": 0.9512,
+            "f1_score": 0.9512,
+            "support": 82
+          },
+          "Severe leakage": {
+            "precision": 0.9675,
+            "recall": 0.9675,
+            "f1_score": 0.9675,
+            "support": 123
+          }
+        }
+      },
+      "top_drivers": [
+        {
+          "feature": "PS1_max",
+          "importance": 4.40235,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "EPS1_max",
+          "importance": 4.35483,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "EPS1_min",
+          "importance": 3.46455,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS1_std",
+          "importance": 2.63806,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS1_mean",
+          "importance": 2.62129,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "EPS1_std",
+          "importance": 2.46036,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS1_rms",
+          "importance": 2.40875,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "SE_rms",
+          "importance": 1.86891,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS2_mean",
+          "importance": 1.85073,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS1_min",
+          "importance": 1.7132,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "EPS1_rms",
+          "importance": 1.64748,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS2_std",
+          "importance": 1.617,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS2_rms",
+          "importance": 1.5922,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "EPS1_mean",
+          "importance": 1.59038,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "SE_std",
+          "importance": 1.40462,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "SE_mean",
+          "importance": 1.38569,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS3_rms",
+          "importance": 1.20451,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "FS1_rms",
+          "importance": 1.1825,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "TS1_std",
+          "importance": 1.15925,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS3_mean",
+          "importance": 1.10704,
+          "metric": "max_abs_standardized_coef"
+        }
+      ]
+    },
+    "rf_84": {
+      "display_name": "Random Forest (84 Physical Features)",
+      "feature_set": "physical_84",
+      "num_input_features": 84,
+      "num_active_features": 41,
+      "selected_features": [
+        "PS1_mean",
+        "PS1_min",
+        "PS1_max",
+        "PS1_rms",
+        "PS1_range",
+        "PS2_mean",
+        "PS2_std",
+        "PS2_max",
+        "PS2_rms",
+        "PS2_range",
+        "PS3_mean",
+        "PS3_std",
+        "PS3_rms",
+        "PS5_rms",
+        "PS6_min",
+        "PS6_rms",
+        "EPS1_mean",
+        "EPS1_min",
+        "EPS1_max",
+        "EPS1_rms",
+        "FS1_mean",
+        "FS1_std",
+        "FS1_rms",
+        "TS1_mean",
+        "TS1_std",
+        "TS1_min",
+        "TS1_max",
+        "TS1_rms",
+        "TS2_mean",
+        "TS2_min",
+        "TS2_max",
+        "TS2_rms",
+        "TS4_mean",
+        "TS4_min",
+        "TS4_max",
+        "TS4_rms",
+        "VS1_mean",
+        "VS1_std",
+        "VS1_max",
+        "VS1_rms",
+        "VS1_range"
+      ],
+      "artifact_filename": "pump_rf_physical84.joblib",
+      "train_cv": {
+        "accuracy_mean": 0.854,
+        "accuracy_std": 0.0872,
+        "macro_f1_mean": 0.7748,
+        "macro_f1_std": 0.1446
+      },
+      "held_out_test": {
+        "accuracy": 0.932,
+        "macro_precision": 0.9064,
+        "macro_recall": 0.9146,
+        "macro_f1": 0.8988,
+        "weighted_f1": 0.9326,
+        "multiclass_brier_score": 0.0859,
+        "log_loss": 0.1505,
+        "confusion_matrix": [
+          [
+            251,
+            0,
+            0
+          ],
+          [
+            0,
+            81,
+            1
+          ],
+          [
+            0,
+            30,
+            93
+          ]
+        ],
+        "per_class": {
+          "No leakage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1_score": 1.0,
+            "support": 251
+          },
+          "Weak leakage": {
+            "precision": 0.7297,
+            "recall": 0.9878,
+            "f1_score": 0.8394,
+            "support": 82
+          },
+          "Severe leakage": {
+            "precision": 0.9894,
+            "recall": 0.7561,
+            "f1_score": 0.8571,
+            "support": 123
+          }
+        }
+      },
+      "top_drivers": [
+        {
+          "feature": "FS1_rms",
+          "importance": 0.19637,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "FS1_mean",
+          "importance": 0.1867,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "FS1_std",
+          "importance": 0.06032,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "EPS1_mean",
+          "importance": 0.05552,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "EPS1_rms",
+          "importance": 0.04307,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "EPS1_min",
+          "importance": 0.04306,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "EPS1_max",
+          "importance": 0.0416,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "PS1_max",
+          "importance": 0.03888,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "PS3_rms",
+          "importance": 0.03517,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "PS3_mean",
+          "importance": 0.03409,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "PS1_min",
+          "importance": 0.01723,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "TS2_mean",
+          "importance": 0.01492,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "TS2_rms",
+          "importance": 0.01448,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "PS3_std",
+          "importance": 0.01395,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "PS1_mean",
+          "importance": 0.01314,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "PS1_rms",
+          "importance": 0.01266,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "TS2_max",
+          "importance": 0.01203,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "TS1_min",
+          "importance": 0.01161,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "PS2_std",
+          "importance": 0.01131,
+          "metric": "gini_importance"
+        },
+        {
+          "feature": "TS2_min",
+          "importance": 0.01093,
+          "metric": "gini_importance"
+        }
+      ]
+    },
+    "logreg_84": {
+      "display_name": "Logistic Regression (84 Physical Features)",
+      "feature_set": "physical_84",
+      "num_input_features": 84,
+      "num_active_features": 82,
+      "selected_features": [
+        "PS1_mean",
+        "PS1_std",
+        "PS1_min",
+        "PS1_max",
+        "PS1_rms",
+        "PS1_range",
+        "PS2_mean",
+        "PS2_std",
+        "PS2_max",
+        "PS2_rms",
+        "PS2_range",
+        "PS3_mean",
+        "PS3_std",
+        "PS3_max",
+        "PS3_rms",
+        "PS3_range",
+        "PS4_mean",
+        "PS4_std",
+        "PS4_min",
+        "PS4_max",
+        "PS4_rms",
+        "PS4_range",
+        "PS5_mean",
+        "PS5_std",
+        "PS5_min",
+        "PS5_max",
+        "PS5_rms",
+        "PS5_range",
+        "PS6_mean",
+        "PS6_std",
+        "PS6_min",
+        "PS6_max",
+        "PS6_rms",
+        "PS6_range",
+        "EPS1_mean",
+        "EPS1_std",
+        "EPS1_min",
+        "EPS1_max",
+        "EPS1_rms",
+        "EPS1_range",
+        "FS1_mean",
+        "FS1_std",
+        "FS1_min",
+        "FS1_max",
+        "FS1_rms",
+        "FS1_range",
+        "FS2_mean",
+        "FS2_std",
+        "FS2_min",
+        "FS2_max",
+        "FS2_rms",
+        "FS2_range",
+        "TS1_mean",
+        "TS1_std",
+        "TS1_min",
+        "TS1_max",
+        "TS1_rms",
+        "TS1_range",
+        "TS2_mean",
+        "TS2_std",
+        "TS2_min",
+        "TS2_max",
+        "TS2_rms",
+        "TS2_range",
+        "TS3_mean",
+        "TS3_std",
+        "TS3_min",
+        "TS3_max",
+        "TS3_rms",
+        "TS3_range",
+        "TS4_mean",
+        "TS4_std",
+        "TS4_min",
+        "TS4_max",
+        "TS4_rms",
+        "TS4_range",
+        "VS1_mean",
+        "VS1_std",
+        "VS1_min",
+        "VS1_max",
+        "VS1_rms",
+        "VS1_range"
+      ],
+      "artifact_filename": "pump_logreg_physical84.joblib",
+      "train_cv": {
+        "accuracy_mean": 0.889,
+        "accuracy_std": 0.0615,
+        "macro_f1_mean": 0.85,
+        "macro_f1_std": 0.0927
+      },
+      "held_out_test": {
+        "accuracy": 0.9737,
+        "macro_precision": 0.9583,
+        "macro_recall": 0.9704,
+        "macro_f1": 0.9641,
+        "weighted_f1": 0.974,
+        "multiclass_brier_score": 0.0458,
+        "log_loss": 0.1051,
+        "confusion_matrix": [
+          [
+            245,
+            6,
+            0
+          ],
+          [
+            0,
+            78,
+            4
+          ],
+          [
+            0,
+            2,
+            121
+          ]
+        ],
+        "per_class": {
+          "No leakage": {
+            "precision": 1.0,
+            "recall": 0.9761,
+            "f1_score": 0.9879,
+            "support": 251
+          },
+          "Weak leakage": {
+            "precision": 0.907,
+            "recall": 0.9512,
+            "f1_score": 0.9286,
+            "support": 82
+          },
+          "Severe leakage": {
+            "precision": 0.968,
+            "recall": 0.9837,
+            "f1_score": 0.9758,
+            "support": 123
+          }
+        }
+      },
+      "top_drivers": [
+        {
+          "feature": "PS1_max",
+          "importance": 4.88674,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "EPS1_max",
+          "importance": 4.55266,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "EPS1_min",
+          "importance": 3.61187,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS1_std",
+          "importance": 2.60623,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "EPS1_std",
+          "importance": 2.45419,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS1_mean",
+          "importance": 2.44598,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS1_rms",
+          "importance": 2.2414,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "EPS1_rms",
+          "importance": 1.97925,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS1_min",
+          "importance": 1.96077,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "EPS1_mean",
+          "importance": 1.92851,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "FS1_rms",
+          "importance": 1.88658,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS2_mean",
+          "importance": 1.84807,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS3_rms",
+          "importance": 1.6837,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS3_std",
+          "importance": 1.59993,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS2_rms",
+          "importance": 1.54451,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS3_mean",
+          "importance": 1.49782,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "FS1_mean",
+          "importance": 1.38905,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "PS2_std",
+          "importance": 1.31699,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "TS1_std",
+          "importance": 1.1219,
+          "metric": "max_abs_standardized_coef"
+        },
+        {
+          "feature": "FS1_std",
+          "importance": 0.92036,
+          "metric": "max_abs_standardized_coef"
+        }
+      ]
+    }
+  },
+  "why_logreg_outperformed_rf": "Internal pump leakage introduces anti-correlated linear shifts between pressure/flow (PS1, PS2, FS1) and motor power (EPS1) across operating states. Logistic Regression learns smooth linear hyperplanes that compensate for baseline shifts across cooler and valve states, whereas Random Forest relies on axis-aligned splits that confuse Weak vs. Severe leakage when oil temperature (TS1) shifts baseline levels. However, Leave-One-Cooler-Regime-Out reveals that Logistic Regression generalizes poorly to completely unseen cooler plateaus without representation of that temperature band in training.",
+  "residual_leakage_audit": {
+    "models": {
+      "rf_102": {
+        "standard_5fold_block_cv_f1": 0.852,
+        "purged_neighbor_block_cv_f1": 0.8318,
+        "purged_delta_f1": -0.0201,
+        "leave_one_cooler_out": {
+          "3": {
+            "accuracy": 0.7404,
+            "macro_f1": 0.6224
+          },
+          "20": {
+            "accuracy": 0.9863,
+            "macro_f1": 0.9797
+          },
+          "100": {
+            "accuracy": 0.946,
+            "macro_f1": 0.9383
+          }
+        },
+        "leave_one_cooler_out_mean_f1": 0.8468
+      },
+      "logreg_102": {
+        "standard_5fold_block_cv_f1": 0.9381,
+        "purged_neighbor_block_cv_f1": 0.8782,
+        "purged_delta_f1": -0.0599,
+        "leave_one_cooler_out": {
+          "3": {
+            "accuracy": 0.7828,
+            "macro_f1": 0.7037
+          },
+          "20": {
+            "accuracy": 0.7787,
+            "macro_f1": 0.6498
+          },
+          "100": {
+            "accuracy": 0.4386,
+            "macro_f1": 0.4762
+          }
+        },
+        "leave_one_cooler_out_mean_f1": 0.6099
+      },
+      "rf_84": {
+        "standard_5fold_block_cv_f1": 0.8472,
+        "purged_neighbor_block_cv_f1": 0.8466,
+        "purged_delta_f1": -0.0006,
+        "leave_one_cooler_out": {
+          "3": {
+            "accuracy": 0.7404,
+            "macro_f1": 0.6224
+          },
+          "20": {
+            "accuracy": 0.9249,
+            "macro_f1": 0.885
+          },
+          "100": {
+            "accuracy": 0.5574,
+            "macro_f1": 0.2386
+          }
+        },
+        "leave_one_cooler_out_mean_f1": 0.582
+      },
+      "logreg_84": {
+        "standard_5fold_block_cv_f1": 0.9312,
+        "purged_neighbor_block_cv_f1": 0.8692,
+        "purged_delta_f1": -0.0621,
+        "leave_one_cooler_out": {
+          "3": {
+            "accuracy": 0.7404,
+            "macro_f1": 0.5538
+          },
+          "20": {
+            "accuracy": 0.7814,
+            "macro_f1": 0.6346
+          },
+          "100": {
+            "accuracy": 0.4413,
+            "macro_f1": 0.4795
+          }
+        },
+        "leave_one_cooler_out_mean_f1": 0.556
+      }
+    },
+    "nearest_neighbor_similarity_physical84": {
+      "random_split_median": 0.98357,
+      "random_split_p90": 0.99395,
+      "blockwise_split_median": 0.96722,
+      "blockwise_split_p90": 0.99272
+    },
+    "interpretation": "Random Forest remains stable under purged-neighbor CV (diff <= 0.02 F1), showing minimal adjacent-block leakage. Logistic Regression exhibits a ~0.06 macro-F1 drop under neighbor purging and lower generalization under Leave-One-Cooler-Regime-Out (especially cooler=100) because its linear weights rely partly on temperature-regime baseline correlations rather than normalized ratios like SE."
+  },
   "training_group_cv": {
     "rf_accuracy_mean": 0.856,
     "rf_accuracy_std": 0.0694,
@@ -2413,6 +3674,52 @@
     "rf_accuracy_mean": 0.9949,
     "rf_macro_f1_mean": 0.9928,
     "warning": "Inflated due to temporal/block leakage across adjacent cycles; not used for evaluation."
+  },
+  "selected_model_test_metrics": {
+    "accuracy": 0.9825,
+    "macro_precision": 0.9729,
+    "macro_recall": 0.9729,
+    "macro_f1": 0.9729,
+    "weighted_f1": 0.9825,
+    "multiclass_brier_score": 0.0311,
+    "log_loss": 0.0796,
+    "confusion_matrix": [
+      [
+        251,
+        0,
+        0
+      ],
+      [
+        0,
+        78,
+        4
+      ],
+      [
+        0,
+        4,
+        119
+      ]
+    ],
+    "per_class": {
+      "No leakage": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 251
+      },
+      "Weak leakage": {
+        "precision": 0.9512,
+        "recall": 0.9512,
+        "f1_score": 0.9512,
+        "support": 82
+      },
+      "Severe leakage": {
+        "precision": 0.9675,
+        "recall": 0.9675,
+        "f1_score": 0.9675,
+        "support": 123
+      }
+    }
   },
   "random_forest_test_metrics": {
     "accuracy": 0.9474,
@@ -2508,104 +3815,231 @@
   },
   "top_feature_importances": [
     {
-      "feature": "FS1_rms",
-      "importance": 0.14648
-    },
-    {
-      "feature": "SE_rms",
-      "importance": 0.14584
-    },
-    {
-      "feature": "FS1_mean",
-      "importance": 0.12356
-    },
-    {
-      "feature": "SE_mean",
-      "importance": 0.09307
-    },
-    {
-      "feature": "SE_std",
-      "importance": 0.07143
-    },
-    {
-      "feature": "SE_range",
-      "importance": 0.04437
-    },
-    {
-      "feature": "SE_max",
-      "importance": 0.03395
-    },
-    {
-      "feature": "FS1_std",
-      "importance": 0.02664
-    },
-    {
-      "feature": "EPS1_rms",
-      "importance": 0.02294
-    },
-    {
-      "feature": "EPS1_mean",
-      "importance": 0.02199
-    },
-    {
       "feature": "PS1_max",
-      "importance": 0.02131
-    },
-    {
-      "feature": "EPS1_min",
-      "importance": 0.02074
-    },
-    {
-      "feature": "PS3_mean",
-      "importance": 0.01786
+      "importance": 4.40235,
+      "metric": "max_abs_standardized_coef"
     },
     {
       "feature": "EPS1_max",
-      "importance": 0.01676
+      "importance": 4.35483,
+      "metric": "max_abs_standardized_coef"
     },
     {
-      "feature": "PS3_rms",
-      "importance": 0.0167
+      "feature": "EPS1_min",
+      "importance": 3.46455,
+      "metric": "max_abs_standardized_coef"
     },
     {
-      "feature": "PS1_min",
-      "importance": 0.01126
-    },
-    {
-      "feature": "VS1_max",
-      "importance": 0.01026
-    },
-    {
-      "feature": "TS2_rms",
-      "importance": 0.01011
+      "feature": "PS1_std",
+      "importance": 2.63806,
+      "metric": "max_abs_standardized_coef"
     },
     {
       "feature": "PS1_mean",
-      "importance": 0.0095
+      "importance": 2.62129,
+      "metric": "max_abs_standardized_coef"
     },
     {
-      "feature": "VS1_rms",
-      "importance": 0.0085
-    },
-    {
-      "feature": "TS2_max",
-      "importance": 0.00839
-    },
-    {
-      "feature": "PS3_std",
-      "importance": 0.00822
-    },
-    {
-      "feature": "TS1_min",
-      "importance": 0.00803
-    },
-    {
-      "feature": "TS2_min",
-      "importance": 0.0079
+      "feature": "EPS1_std",
+      "importance": 2.46036,
+      "metric": "max_abs_standardized_coef"
     },
     {
       "feature": "PS1_rms",
-      "importance": 0.00709
+      "importance": 2.40875,
+      "metric": "max_abs_standardized_coef"
+    },
+    {
+      "feature": "SE_rms",
+      "importance": 1.86891,
+      "metric": "max_abs_standardized_coef"
+    },
+    {
+      "feature": "PS2_mean",
+      "importance": 1.85073,
+      "metric": "max_abs_standardized_coef"
+    },
+    {
+      "feature": "PS1_min",
+      "importance": 1.7132,
+      "metric": "max_abs_standardized_coef"
+    },
+    {
+      "feature": "EPS1_rms",
+      "importance": 1.64748,
+      "metric": "max_abs_standardized_coef"
+    },
+    {
+      "feature": "PS2_std",
+      "importance": 1.617,
+      "metric": "max_abs_standardized_coef"
+    },
+    {
+      "feature": "PS2_rms",
+      "importance": 1.5922,
+      "metric": "max_abs_standardized_coef"
+    },
+    {
+      "feature": "EPS1_mean",
+      "importance": 1.59038,
+      "metric": "max_abs_standardized_coef"
+    },
+    {
+      "feature": "SE_std",
+      "importance": 1.40462,
+      "metric": "max_abs_standardized_coef"
+    },
+    {
+      "feature": "SE_mean",
+      "importance": 1.38569,
+      "metric": "max_abs_standardized_coef"
+    },
+    {
+      "feature": "PS3_rms",
+      "importance": 1.20451,
+      "metric": "max_abs_standardized_coef"
+    },
+    {
+      "feature": "FS1_rms",
+      "importance": 1.1825,
+      "metric": "max_abs_standardized_coef"
+    },
+    {
+      "feature": "TS1_std",
+      "importance": 1.15925,
+      "metric": "max_abs_standardized_coef"
+    },
+    {
+      "feature": "PS3_mean",
+      "importance": 1.10704,
+      "metric": "max_abs_standardized_coef"
+    }
+  ],
+  "rf_top_feature_importances": [
+    {
+      "feature": "FS1_rms",
+      "importance": 0.14648,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "SE_rms",
+      "importance": 0.14584,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "FS1_mean",
+      "importance": 0.12356,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "SE_mean",
+      "importance": 0.09307,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "SE_std",
+      "importance": 0.07143,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "SE_range",
+      "importance": 0.04437,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "SE_max",
+      "importance": 0.03395,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "FS1_std",
+      "importance": 0.02664,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "EPS1_rms",
+      "importance": 0.02294,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "EPS1_mean",
+      "importance": 0.02199,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "PS1_max",
+      "importance": 0.02131,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "EPS1_min",
+      "importance": 0.02074,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "PS3_mean",
+      "importance": 0.01786,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "EPS1_max",
+      "importance": 0.01676,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "PS3_rms",
+      "importance": 0.0167,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "PS1_min",
+      "importance": 0.01126,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "VS1_max",
+      "importance": 0.01026,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "TS2_rms",
+      "importance": 0.01011,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "PS1_mean",
+      "importance": 0.0095,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "VS1_rms",
+      "importance": 0.0085,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "TS2_max",
+      "importance": 0.00839,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "PS3_std",
+      "importance": 0.00822,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "TS1_min",
+      "importance": 0.00803,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "TS2_min",
+      "importance": 0.0079,
+      "metric": "gini_importance"
+    },
+    {
+      "feature": "PS1_rms",
+      "importance": 0.00709,
+      "metric": "gini_importance"
     }
   ],
   "healthy_baselines_by_temp_band": {
@@ -3182,5 +4616,5 @@
       }
     }
   },
-  "calibration_note": "Model probabilities represent class vote proportions / confidence scores rather than guaranteed calibrated probabilities of correctness; multi-class Brier score and log-loss are reported alongside accuracy and macro F1."
+  "calibration_note": "Model probabilities represent uncalibrated confidence scores rather than guaranteed calibrated probabilities of correctness; multi-class Brier score and log-loss are reported alongside accuracy and macro F1."
 }

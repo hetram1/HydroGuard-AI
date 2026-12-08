@@ -83,6 +83,8 @@ SENSOR_SPECS: tuple[SensorSpec, ...] = (
 
 SENSOR_MAP: dict[str, SensorSpec] = {spec.name: spec for spec in SENSOR_SPECS}
 SENSOR_NAMES: list[str] = [spec.name for spec in SENSOR_SPECS]
+VIRTUAL_SENSOR_NAMES: tuple[str, ...] = tuple(spec.name for spec in SENSOR_SPECS if spec.is_virtual)
+PHYSICAL_SENSOR_NAMES: list[str] = [spec.name for spec in SENSOR_SPECS if not spec.is_virtual]
 
 PROFILE_COLUMNS: list[str] = [
     "cooler_condition",

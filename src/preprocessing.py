@@ -16,6 +16,7 @@ from src.config import (
     CYCLE_DURATION_SEC,
     METADATA_COLUMNS,
     NUM_CYCLES,
+    PHYSICAL_SENSOR_NAMES,
     PROCESSED_DATA_DIR,
     PROFILE_COLUMNS,
     PUMP_LEAKAGE_LABELS,
@@ -30,6 +31,9 @@ logger = logging.getLogger(__name__)
 
 FEATURE_COLUMNS: list[str] = [
     f"{sensor}_{stat}" for sensor in SENSOR_NAMES for stat in STAT_NAMES
+]
+PHYSICAL_FEATURE_COLUMNS: list[str] = [
+    f"{sensor}_{stat}" for sensor in PHYSICAL_SENSOR_NAMES for stat in STAT_NAMES
 ]
 
 
