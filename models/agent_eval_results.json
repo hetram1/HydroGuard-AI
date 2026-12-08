@@ -1,0 +1,343 @@
+{
+  "llm_status": {
+    "reachable": true,
+    "provider": "ollama",
+    "configured_model": "qwen2.5:7b",
+    "model_available": true,
+    "installed_models": [
+      "qwen2.5:7b"
+    ],
+    "message": "Ollama reachable; model 'qwen2.5:7b' ready."
+  },
+  "num_cases": 12,
+  "tool_calling_success_rate": 1.0,
+  "individual_tool_call_ok_rate": 1.0,
+  "response_grounding_rate": 0.9167,
+  "task_completion_rate": 0.9167,
+  "mean_latency_s": 52.78,
+  "retrieval_quality": {
+    "num_queries": 5,
+    "top_k": 3,
+    "hit_at_k": 1.0,
+    "mrr": 0.9,
+    "mean_term_coverage": 0.9334,
+    "details": [
+      {
+        "query": "How many operating cycles and sensors are in the UCI hydraulic systems dataset and what are the pump leakage labels?",
+        "expected_file": "01_uci_dataset_documentation.md",
+        "matched_rank": 2,
+        "top_similarity": 0.7028,
+        "term_coverage": 0.667
+      },
+      {
+        "query": "Which components make up the primary working circuit and secondary cooling-filtration circuit in the ZeMA test rig?",
+        "expected_file": "02_experimental_rig_and_literature.md",
+        "matched_rank": 1,
+        "top_similarity": 0.7331,
+        "term_coverage": 1.0
+      },
+      {
+        "query": "Why must volumetric efficiency not be computed without pump displacement and rotational speed?",
+        "expected_file": "03_hydraulic_pump_leakage_physics.md",
+        "matched_rank": 1,
+        "top_similarity": 0.7929,
+        "term_coverage": 1.0
+      },
+      {
+        "query": "How does oil temperature affect viscosity and laminar internal pump leakage flow?",
+        "expected_file": "03_hydraulic_pump_leakage_physics.md",
+        "matched_rank": 1,
+        "top_similarity": 0.865,
+        "term_coverage": 1.0
+      },
+      {
+        "query": "How do experimentally introduced test-rig faults differ from naturally occurring industrial pump failures?",
+        "expected_file": "01_uci_dataset_documentation.md",
+        "matched_rank": 1,
+        "top_similarity": 0.9499,
+        "term_coverage": 1.0
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "Q01_healthy_summary",
+      "cycle_id": 1423,
+      "latency_s": 53.05,
+      "tools_called": [
+        "predict_pump_condition",
+        "get_sensor_data"
+      ],
+      "required_tools": [
+        "predict_pump_condition",
+        "get_sensor_data"
+      ],
+      "tool_calling_success": true,
+      "validation_passed": true,
+      "validation_warnings": [],
+      "label_grounded": true,
+      "citation_present": true,
+      "uncertainty_communicated": true,
+      "keywords_matched": true,
+      "response_grounded": true,
+      "task_completed": true,
+      "answer_preview": "The predicted condition for cycle 1423 is \"No leakage\" with a high confidence score of 0.973, indicating a low likelihood of internal leakage. The uncertainty level is \"low,\" suggesting a high degree of confidence in this prediction.\n\nKey sensor measurements for cycle 1423 are as follows:\n\n- **PS1 (Pressure, unspecified tap)**: Mean = 159.04 bar, Max = 191.16 bar, Min = 143.95 bar\n- **PS2 (Pressur"
+    },
+    {
+      "id": "Q02_healthy_engineering",
+      "cycle_id": 1600,
+      "latency_s": 36.63,
+      "tools_called": [
+        "calculate_engineering_parameters",
+        "predict_pump_condition"
+      ],
+      "required_tools": [
+        "calculate_engineering_parameters",
+        "predict_pump_condition"
+      ],
+      "tool_calling_success": true,
+      "validation_passed": true,
+      "validation_warnings": [],
+      "label_grounded": true,
+      "citation_present": true,
+      "uncertainty_communicated": true,
+      "keywords_matched": false,
+      "response_grounded": true,
+      "task_completed": false,
+      "answer_preview": "For cycle 1600:\n\n### Electric Motor Input Power and Working-Circuit Hydraulic Power\n- **Electric Motor Input Power:**\n  - Mean Power: 2.5442 kW\n  - Peak Power: 2.955 kW\n  - Total Energy: 152.654 kJ\n\n- **Working-Circuit Hydraulic Power:**\n  - Mean Power (PS2): 1.4451 kW\n  - Peak Power (PS2): 4.3922 kW\n  - Total Energy: 86.704 kJ\n  - Active Flow Phase Fraction: 0.848\n  - Active Phase Mean Flow: 7.89"
+    },
+    {
+      "id": "Q03_weak_deviations",
+      "cycle_id": 1385,
+      "latency_s": 52.61,
+      "tools_called": [
+        "predict_pump_condition",
+        "analyze_sensor_deviation"
+      ],
+      "required_tools": [
+        "predict_pump_condition",
+        "analyze_sensor_deviation"
+      ],
+      "tool_calling_success": true,
+      "validation_passed": true,
+      "validation_warnings": [],
+      "label_grounded": true,
+      "citation_present": true,
+      "uncertainty_communicated": true,
+      "keywords_matched": true,
+      "response_grounded": true,
+      "task_completed": true,
+      "answer_preview": "Based on the analysis of cycle 1385:\n\n### Pump Condition Prediction\n- **Predicted Condition:** Weak leakage\n- **Confidence Scores:** \n  - No leakage: 0.013\n  - Weak leakage: 0.9576\n  - Severe leakage: 0.0294\n- **Selected Model:** Logistic Regression (All 102 Features)\n- **Uncertainty Level:** Low\n\n### Sensor Deviation Analysis\n- **Comparison Baseline:** Healthy training cycles (pump_leakage=0) in "
+    },
+    {
+      "id": "Q04_weak_vol_eff_exclusion",
+      "cycle_id": 1746,
+      "latency_s": 49.77,
+      "tools_called": [
+        "predict_pump_condition",
+        "calculate_engineering_parameters"
+      ],
+      "required_tools": [
+        "predict_pump_condition",
+        "calculate_engineering_parameters"
+      ],
+      "tool_calling_success": true,
+      "validation_passed": true,
+      "validation_warnings": [],
+      "label_grounded": true,
+      "citation_present": true,
+      "uncertainty_communicated": true,
+      "keywords_matched": true,
+      "response_grounded": true,
+      "task_completed": true,
+      "answer_preview": "For cycle 1746, the predicted condition of the hydraulic pump is \"Weak leakage\" with a confidence score of 92.28%. The model used is Logistic Regression (All 102 Features), and the uncertainty level is low. The top model drivers observed include PS1_max, EPS1_max, EPS1_min, PS1_std, PS1_mean, and EPS1_std.\n\nThe calculated engineering parameters for cycle 1746 are as follows:\n- Electric motor input"
+    },
+    {
+      "id": "Q05_severe_full_citations",
+      "cycle_id": 477,
+      "latency_s": 105.22,
+      "tools_called": [
+        "get_sensor_data",
+        "predict_pump_condition",
+        "analyze_sensor_deviation",
+        "calculate_engineering_parameters",
+        "search_technical_knowledge"
+      ],
+      "required_tools": [
+        "predict_pump_condition",
+        "analyze_sensor_deviation",
+        "calculate_engineering_parameters",
+        "search_technical_knowledge"
+      ],
+      "tool_calling_success": true,
+      "validation_passed": true,
+      "validation_warnings": [],
+      "label_grounded": true,
+      "citation_present": true,
+      "uncertainty_communicated": true,
+      "keywords_matched": true,
+      "response_grounded": true,
+      "task_completed": true,
+      "answer_preview": "Based on the analysis of cycle 477, the following observations and calculations have been made:\n\n### Predicted Condition\n- **Predicted Label**: Severe leakage\n- **Confidence Scores**: \n  - No leakage: 0.00%\n  - Weak leakage: 0.79%\n  - Severe leakage: 99.21%\n- **Model**: Logistic Regression (All 102 Features)\n- **Uncertainty Level**: Low\n\n### Sensor Deviations\n- **Healthy Reference Cycles**: 386 cy"
+    },
+    {
+      "id": "Q06_severe_viscosity_rag",
+      "cycle_id": 1950,
+      "latency_s": 54.27,
+      "tools_called": [
+        "predict_pump_condition",
+        "calculate_engineering_parameters",
+        "search_technical_knowledge"
+      ],
+      "required_tools": [
+        "predict_pump_condition",
+        "calculate_engineering_parameters",
+        "search_technical_knowledge"
+      ],
+      "tool_calling_success": true,
+      "validation_passed": true,
+      "validation_warnings": [],
+      "label_grounded": true,
+      "citation_present": true,
+      "uncertainty_communicated": true,
+      "keywords_matched": true,
+      "response_grounded": true,
+      "task_completed": true,
+      "answer_preview": "Based on the analysis of cycle 1950, the predicted condition of the pump is \"Severe leakage\" with a high confidence score of 0.9421, indicating a strong likelihood of significant internal leakage. The model used is a Logistic Regression classifier with a low uncertainty level, suggesting that the prediction is reliable.\n\n### Thermal Metrics and Power Calculations\n- **Electric Motor Input Power**: "
+    },
+    {
+      "id": "Q07_high_uncertainty_972",
+      "cycle_id": 972,
+      "latency_s": 19.99,
+      "tools_called": [
+        "predict_pump_condition"
+      ],
+      "required_tools": [
+        "predict_pump_condition"
+      ],
+      "tool_calling_success": true,
+      "validation_passed": true,
+      "validation_warnings": [],
+      "label_grounded": true,
+      "citation_present": true,
+      "uncertainty_communicated": true,
+      "keywords_matched": true,
+      "response_grounded": true,
+      "task_completed": true,
+      "answer_preview": "The predicted condition for cycle 972 is \"Weak leakage\" with the following confidence scores:\n\n- No leakage: 0.0001\n- Weak leakage: 0.5013\n- Severe leakage: 0.4986\n\nThe maximum confidence score is 0.5013, and the top two margins are very close at 0.0027. The model's uncertainty level is marked as \"high,\" indicating significant confidence score dispersion.\n\nThe selected model for this prediction is"
+    },
+    {
+      "id": "Q08_high_uncertainty_977",
+      "cycle_id": 977,
+      "latency_s": 86.65,
+      "tools_called": [
+        "get_sensor_data",
+        "predict_pump_condition",
+        "analyze_sensor_deviation",
+        "calculate_engineering_parameters"
+      ],
+      "required_tools": [
+        "predict_pump_condition",
+        "analyze_sensor_deviation"
+      ],
+      "tool_calling_success": true,
+      "validation_passed": true,
+      "validation_warnings": [],
+      "label_grounded": true,
+      "citation_present": true,
+      "uncertainty_communicated": true,
+      "keywords_matched": true,
+      "response_grounded": true,
+      "task_completed": true,
+      "answer_preview": "Based on the analysis of cycle 977, here are the key findings:\n\n### Pump Leakage Risk\n- **Predicted Condition:** The model predicts a \"Weak leakage\" condition with a confidence score of 0.5084, indicating a high level of uncertainty. The uncalibrated confidence scores are as follows:\n  - No leakage: 0.0001\n  - Weak leakage: 0.5084\n  - Severe leakage: 0.4915\n- **Uncertainty Level:** The uncertainty"
+    },
+    {
+      "id": "Q09_full_diagnostic_report",
+      "cycle_id": 485,
+      "latency_s": 102.2,
+      "tools_called": [
+        "generate_diagnostic_report"
+      ],
+      "required_tools": [
+        "generate_diagnostic_report"
+      ],
+      "tool_calling_success": true,
+      "validation_passed": true,
+      "validation_warnings": [],
+      "label_grounded": true,
+      "citation_present": true,
+      "uncertainty_communicated": true,
+      "keywords_matched": true,
+      "response_grounded": true,
+      "task_completed": true,
+      "answer_preview": "## HydroGuard AI Diagnostic Report \u2014 Cycle `485`\n\n### 1. Pump Condition Assessment (Logistic Regression (All 102 Features))\n- **Predicted Condition:** `Severe leakage` (Class `2`)\n- **Confidence Scores (uncalibrated):** No leakage = `0.000`, Weak leakage = `0.003`, Severe leakage = `0.997`\n- **Uncertainty Level:** `low` (top-2 margin = `0.994`, dataset split = `held_out_test`)\n- **Selection & Cali"
+    },
+    {
+      "id": "Q10_experimental_vs_industrial",
+      "cycle_id": 1400,
+      "latency_s": 30.53,
+      "tools_called": [
+        "predict_pump_condition",
+        "search_technical_knowledge"
+      ],
+      "required_tools": [
+        "predict_pump_condition",
+        "search_technical_knowledge"
+      ],
+      "tool_calling_success": true,
+      "validation_passed": false,
+      "validation_warnings": [
+        "Retrieved scientific references were omitted; verified citations: UCI Condition Monitoring of Hydraulic Systems \u2014 Official Dataset Documentation (https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems); ZeMA Hydraulic Test Rig Architecture and Multi-Fault Condition Monitoring Literature (https://pmc.ncbi.nlm.nih.gov/articles/PMC11729634/)"
+      ],
+      "label_grounded": true,
+      "citation_present": true,
+      "uncertainty_communicated": true,
+      "keywords_matched": true,
+      "response_grounded": false,
+      "task_completed": true,
+      "answer_preview": "The predicted condition for cycle 1400 is \"Weak leakage\" with a high confidence score of 0.9522, indicating a low uncertainty level. The model used is \"Logistic Regression (All 102 Features)\" and the evaluation split was the held-out test set, achieving a macro F1 score of 0.9729 and a test accuracy of 0.9825.\n\nThe technical documentation highlights the distinction between experimentally induced f"
+    },
+    {
+      "id": "Q11_energy_dissipation",
+      "cycle_id": 505,
+      "latency_s": 42.49,
+      "tools_called": [
+        "calculate_engineering_parameters",
+        "predict_pump_condition"
+      ],
+      "required_tools": [
+        "calculate_engineering_parameters",
+        "predict_pump_condition"
+      ],
+      "tool_calling_success": true,
+      "validation_passed": true,
+      "validation_warnings": [],
+      "label_grounded": true,
+      "citation_present": true,
+      "uncertainty_communicated": true,
+      "keywords_matched": true,
+      "response_grounded": true,
+      "task_completed": true,
+      "answer_preview": "For cycle 505, the engineering parameters and pump condition prediction are as follows:\n\n### Electrical Energy Input and Hydraulic Power\n- **Electric Motor Input Power:**\n  - Mean Power: 2.63 kW\n  - Peak Power: 2.86 kW\n  - Total Energy: 157.77 kJ\n\n- **Working Circuit Hydraulic Power:**\n  - Mean Power (PS2): 0.69 kW\n  - Peak Power (PS2): 4.68 kW\n  - Total Energy: 41.54 kJ\n  - Active Flow Phase Frac"
+    },
+    {
+      "id": "Q12_invalid_cycle_guard",
+      "cycle_id": null,
+      "latency_s": 0.0,
+      "tools_called": [],
+      "required_tools": [],
+      "tool_calling_success": true,
+      "validation_passed": false,
+      "validation_warnings": [
+        "Invalid cycle ID `2500`. Valid operating cycles in the UCI Hydraulic Systems dataset range from `0` to `2204`."
+      ],
+      "label_grounded": true,
+      "citation_present": true,
+      "uncertainty_communicated": true,
+      "keywords_matched": true,
+      "response_grounded": true,
+      "task_completed": true,
+      "answer_preview": "Invalid cycle ID `2500`. Valid operating cycles in the UCI Hydraulic Systems dataset range from `0` to `2204`."
+    }
+  ]
+}
