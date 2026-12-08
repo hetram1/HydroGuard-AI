@@ -1,0 +1,25 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environment Variables
+.env
+
+# Raw Dataset (downloaded automatically via src/download_data.py)
+data/raw/*
+!data/raw/.gitkeep
+
+# Processed large caches / FAISS binary if regenerated (keep metadata & reports)
+data/processed/*.parquet
+data/processed/*.npz
+
+# IDE & OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
