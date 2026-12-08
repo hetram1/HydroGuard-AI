@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+from functools import lru_cache
 from pathlib import Path
 from typing import Iterable
 
@@ -273,12 +274,22 @@ def build_feature_dataset(
     return full_df
 
 
+@lru_cache(maxsize=2)
+def _load_cached_csv(csv_path_str: str) -> pd.DataFrame:
+    return pd.read_csv(csv_path_str)
+
+
+def clear_dataset_cache() -> None:
+    """Clear cached processed DataFrame (useful in tests)."""
+    _load_cached_csv.cache_clear()
+
+
 def load_processed_dataset(processed_dir: Path = PROCESSED_DATA_DIR) -> pd.DataFrame:
     """Load preprocessed hydraulic_features.csv (building it if not yet created)."""
     csv_path = Path(processed_dir) / "hydraulic_features.csv"
     if not csv_path.is_file():
         return build_feature_dataset(raw_dir=RAW_DATA_DIR, processed_dir=processed_dir, save=True)
-    return pd.read_csv(csv_path)
+    return _load_cached_csv(str(csv_path.resolve()))
 
 
 def get_cycle_feature_row(
