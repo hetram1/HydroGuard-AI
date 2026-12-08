@@ -149,6 +149,7 @@ def main() -> None:
         col_pred, col_conf = st.columns([1.1, 1.3])
         with col_pred:
             st.subheader("Predicted Pump Condition")
+            st.caption(f"Model: **{pred.get('selected_model', 'Selected Classifier')}** ({pred.get('selection_basis', '')})")
             m1, m2, m3 = st.columns(3)
             m1.metric("Prediction", pred["predicted_label"])
             m2.metric("Top Confidence", f"{pred['max_confidence'] * 100:.1f}%")
@@ -232,15 +233,16 @@ def main() -> None:
             f"**Working-Circuit Details:** Active flow phase (`FS1 > 0.5 L/min`) covers "
             f"`{hyd['active_flow_phase_fraction']*100:.1f}%` of the cycle with mean flow "
             f"`{hyd['active_phase_mean_flow_lpm']:.3f} L/min`, active hydraulic power "
-            f"`{hyd['active_phase_mean_hyd_power_kw']:.4f} kW`, and valve/line pressure drop "
+            f"`{hyd['active_phase_mean_hyd_power_kw']:.4f} kW`, and observed pressure offset "
             f"`PS1 - PS2 = {hyd['active_phase_ps1_minus_ps2_bar']:.2f} bar`."
         )
         st.markdown(
-            f"**Thermal & Cooling Balance:** Tank `TS1 = {therm['ts1_mean_c']:.2f} °C`, "
-            f"`TS2 = {therm['ts2_mean_c']:.2f} °C` (`TS2 - TS1 = {therm['circuit_temp_rise_ts2_minus_ts1_c']:+.2f} °C`), "
+            f"**Thermal & Cooling Balance:** `TS1 = {therm['ts1_mean_c']:.2f} °C`, "
+            f"`TS2 = {therm['ts2_mean_c']:.2f} °C` (`TS2 - TS1 = {therm['observed_ts2_minus_ts1_c']:+.2f} °C`), "
             f"Cooler drop `TS3 - TS4 = {therm['cooler_temp_drop_ts3_minus_ts4_c']:+.2f} °C`, "
             f"Virtual cooling power `CP = {therm['dataset_cooling_power_cp_kw']:.3f} kW`."
         )
+        st.caption(therm.get("sensor_location_note", ""))
 
         st.subheader("Excluded / Unsupported Calculations")
         for item in eng["excluded_calculations"]:
@@ -305,61 +307,75 @@ def main() -> None:
     with tab_eval:
         st.subheader("Leakage-Free Model Evaluation Results")
         st.markdown(f"**Split Strategy:** {metadata['split_strategy']}")
+        st.markdown(f"**Model Selection Rule:** {metadata.get('selection_criterion', '')} → Selected: **{metadata.get('selected_model_display_name', '')}**")
         st.markdown(
             f"**Dataset Split:** `{metadata['train_size']}` training cycles / "
             f"`{metadata['test_size']}` held-out test cycles (`seed = {metadata['random_seed']}`)."
         )
 
-        rf_m = metadata["random_forest_test_metrics"]
-        lr_m = metadata["logistic_regression_test_metrics"]
+        comps = metadata.get("model_comparisons", {})
         leaky_m = metadata["leaky_random_cv_demonstration"]
-        cv_m = metadata["training_group_cv"]
 
-        eval_rows = [
+        eval_rows = []
+        for key in ["rf_102", "logreg_102", "rf_84", "logreg_84"]:
+            if key not in comps:
+                continue
+            info = comps[key]
+            t_m = info["held_out_test"]
+            cv_info = info["train_cv"]
+            eval_rows.append(
+                {
+                    "Model & Feature Set": info["display_name"] + (" [Selected]" if key == metadata.get("selected_model_key") else ""),
+                    "Train-CV Acc": cv_info["accuracy_mean"],
+                    "Train-CV Macro F1": cv_info["macro_f1_mean"],
+                    "Test Acc": t_m["accuracy"],
+                    "Test Macro Precision": t_m["macro_precision"],
+                    "Test Macro Recall": t_m["macro_recall"],
+                    "Test Macro F1": t_m["macro_f1"],
+                    "Brier Score": t_m["multiclass_brier_score"],
+                    "Log Loss": t_m["log_loss"],
+                }
+            )
+        eval_rows.append(
             {
-                "Model & Protocol": "Random Forest (Held-out Blockwise Test)",
-                "Accuracy": rf_m["accuracy"],
-                "Macro Precision": rf_m["macro_precision"],
-                "Macro Recall": rf_m["macro_recall"],
-                "Macro F1": rf_m["macro_f1"],
-                "Brier Score": rf_m["multiclass_brier_score"],
-                "Log Loss": rf_m["log_loss"],
-            },
-            {
-                "Model & Protocol": "Logistic Regression Baseline (Held-out Blockwise Test)",
-                "Accuracy": lr_m["accuracy"],
-                "Macro Precision": lr_m["macro_precision"],
-                "Macro Recall": lr_m["macro_recall"],
-                "Macro F1": lr_m["macro_f1"],
-                "Brier Score": lr_m["multiclass_brier_score"],
-                "Log Loss": lr_m["log_loss"],
-            },
-            {
-                "Model & Protocol": "Random Forest (4-Fold Blockwise Train CV Mean)",
-                "Accuracy": cv_m["rf_accuracy_mean"],
-                "Macro Precision": None,
-                "Macro Recall": None,
-                "Macro F1": cv_m["rf_macro_f1_mean"],
+                "Model & Feature Set": "Random Forest 102 (Leaky Random 5-Fold CV — Warning Only)",
+                "Train-CV Acc": leaky_m["rf_accuracy_mean"],
+                "Train-CV Macro F1": leaky_m["rf_macro_f1_mean"],
+                "Test Acc": None,
+                "Test Macro Precision": None,
+                "Test Macro Recall": None,
+                "Test Macro F1": None,
                 "Brier Score": None,
                 "Log Loss": None,
-            },
-            {
-                "Model & Protocol": "Random Forest (Leaky Random CV — Methodological Warning)",
-                "Accuracy": leaky_m["rf_accuracy_mean"],
-                "Macro Precision": None,
-                "Macro Recall": None,
-                "Macro F1": leaky_m["rf_macro_f1_mean"],
-                "Brier Score": None,
-                "Log Loss": None,
-            },
-        ]
+            }
+        )
         st.dataframe(pd.DataFrame(eval_rows), width="stretch", hide_index=True)
         st.caption(metadata["calibration_note"])
+        if "why_logreg_outperformed_rf" in metadata:
+            st.info(metadata["why_logreg_outperformed_rf"])
 
-        st.subheader("Per-Class Held-Out Test Performance (Random Forest)")
+        audit = metadata.get("residual_leakage_audit", {})
+        if audit:
+            st.subheader("Residual Data Leakage & Cross-Cooler Generalization Audit")
+            audit_rows = []
+            for key, a_info in audit.get("models", {}).items():
+                audit_rows.append(
+                    {
+                        "Model": comps.get(key, {}).get("display_name", key),
+                        "5-Fold Block CV F1": a_info["standard_5fold_block_cv_f1"],
+                        "Purged-Neighbor CV F1": a_info["purged_neighbor_block_cv_f1"],
+                        "Purged Delta": a_info["purged_delta_f1"],
+                        "Leave-One-Cooler-Out Mean F1": a_info["leave_one_cooler_out_mean_f1"],
+                    }
+                )
+            st.dataframe(pd.DataFrame(audit_rows), width="stretch", hide_index=True)
+            st.caption(audit.get("interpretation", ""))
+
+        sel_m = metadata.get("selected_model_test_metrics", metadata["random_forest_test_metrics"])
+        st.subheader(f"Per-Class Held-Out Test Performance ({metadata.get('selected_model_display_name', 'Selected Model')})")
         pc_rows = [
             {"Class": cls_name, **vals}
-            for cls_name, vals in rf_m["per_class"].items()
+            for cls_name, vals in sel_m["per_class"].items()
         ]
         st.dataframe(pd.DataFrame(pc_rows), width="stretch", hide_index=True)
 
@@ -367,9 +383,9 @@ def main() -> None:
         cm_img = MODELS_DIR / "confusion_matrix.png"
         fi_img = MODELS_DIR / "feature_importance.png"
         if cm_img.is_file():
-            img_col1.image(str(cm_img), caption="Held-out Blockwise Test Confusion Matrices")
+            img_col1.image(str(cm_img), caption="Held-out Blockwise Test Confusion Matrices (102 vs. 84 Features)")
         if fi_img.is_file():
-            img_col2.image(str(fi_img), caption="Top 15 Random Forest Feature Importances")
+            img_col2.image(str(fi_img), caption="Random Forest Importances vs. Logistic Regression Weights")
 
         eda_img = DATA_DIR / "processed" / "eda_overview.png"
         if eda_img.is_file():

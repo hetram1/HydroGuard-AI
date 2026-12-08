@@ -103,9 +103,9 @@ def analyze_cycle_engineering(
     fs1 = np.maximum(df_10hz["FS1"].to_numpy(), 0.0)
     eps1_kw = df_10hz["EPS1"].to_numpy() / 1000.0
 
-    # Working-circuit hydraulic power at PS2 (gauge pressure reference)
+    # Working-circuit hydraulic power using documented primary sensors PS2 (gauge) and FS1
     p_hyd_ps2_kw = compute_hydraulic_power_kw(ps2, fs1)
-    # Sensitivity check using pressure differential across return line (PS2 - PS3)
+    # Exploratory sensitivity check using (PS2 - PS3); tap pairing is not explicitly documented
     delta_p_ps2_ps3 = np.maximum(ps2 - ps3, 0.0)
     p_hyd_net_kw = compute_hydraulic_power_kw(delta_p_ps2_ps3, fs1)
 
@@ -124,12 +124,12 @@ def analyze_cycle_engineering(
     if np.any(active_mask):
         active_hyd_kw = float(np.mean(p_hyd_ps2_kw[active_mask]))
         active_elec_kw = float(np.mean(eps1_kw[active_mask]))
-        active_throttling_drop_bar = float(np.mean(ps1[active_mask] - ps2[active_mask]))
+        active_ps1_minus_ps2_bar = float(np.mean(ps1[active_mask] - ps2[active_mask]))
         active_flow_lpm = float(np.mean(fs1[active_mask]))
     else:
         active_hyd_kw = 0.0
         active_elec_kw = mean_elec_kw
-        active_throttling_drop_bar = float(np.mean(ps1 - ps2))
+        active_ps1_minus_ps2_bar = float(np.mean(ps1 - ps2))
         active_flow_lpm = 0.0
 
     power_ratio_pct = (mean_hyd_ps2_kw / mean_elec_kw * 100.0) if mean_elec_kw > 0 else 0.0
@@ -159,19 +159,22 @@ def analyze_cycle_engineering(
             },
             "working_circuit_hydraulic_power": {
                 "cycle_mean_power_ps2_kw": round(mean_hyd_ps2_kw, 4),
-                "cycle_mean_power_ps2_minus_ps3_kw": round(mean_hyd_net_kw, 4),
+                "exploratory_power_ps2_minus_ps3_kw": round(mean_hyd_net_kw, 4),
                 "peak_power_ps2_kw": round(peak_hyd_ps2_kw, 4),
                 "total_hydraulic_energy_kj": round(total_hyd_ps2_kj, 3),
                 "active_flow_phase_fraction": round(active_fraction, 3),
                 "active_phase_mean_flow_lpm": round(active_flow_lpm, 3),
                 "active_phase_mean_hyd_power_kw": round(active_hyd_kw, 4),
                 "active_phase_mean_elec_power_kw": round(active_elec_kw, 4),
-                "active_phase_ps1_minus_ps2_bar": round(active_throttling_drop_bar, 3),
+                "active_phase_ps1_minus_ps2_bar": round(active_ps1_minus_ps2_bar, 3),
                 "equation": "P (kW) = (p_bar * Q_lpm) / 600",
                 "physical_basis": (
-                    "Computed using time-aligned working-circuit pressure PS2 and flow FS1 "
-                    "(matching the dataset's virtual SE definition in steady load intervals); "
-                    "PS1 is upstream of the proportional throttling pressure drop."
+                    "Computed using documented primary working-circuit channels PS2 (gauge pressure "
+                    "referenced to 0 bar atmospheric) and FS1 (volume flow), aligned at 10 Hz. "
+                    "Yildirim et al. (PMC11729634) document PS2, FS1, and EPS1 together in the virtual "
+                    "CP/SE formulations, and steady-state (PS2*FS1/600)/(EPS1/1000)*100 matches SE within <0.15% MAE. "
+                    "Exploratory PS2-PS3 power is advisory only because exact pipe locations of PS1 and PS3 "
+                    "are not itemized in the public UCI documentation.txt."
                 ),
             },
             "energy_conversion_and_losses": {
@@ -181,19 +184,23 @@ def analyze_cycle_engineering(
                 "total_energy_dissipated_kj": round(unaccounted_loss_kj, 3),
                 "thermodynamic_interpretation": (
                     "Total loss (P_elec - P_hyd,PS2) aggregates electric motor losses, mechanical friction, "
-                    "valve throttling losses across PS1->PS2, and internal pump bypass leakage energy "
-                    "converted to internal thermal energy in the hydraulic oil."
+                    "valve/line throttling losses, and internal pump bypass leakage energy converted to "
+                    "internal thermal energy in the hydraulic oil."
                 ),
             },
             "thermal_and_cooling": {
                 "ts1_mean_c": round(ts1_mean, 3),
                 "ts2_mean_c": round(ts2_mean, 3),
-                "ts3_mean_c": round(ts3_mean, 3),
-                "ts4_mean_c": round(ts4_mean, 3),
-                "circuit_temp_rise_ts2_minus_ts1_c": round(ts2_mean - ts1_mean, 3),
+                "ts3_cooler_inlet_mean_c": round(ts3_mean, 3),
+                "ts4_cooler_outlet_mean_c": round(ts4_mean, 3),
+                "observed_ts2_minus_ts1_c": round(ts2_mean - ts1_mean, 3),
                 "cooler_temp_drop_ts3_minus_ts4_c": round(ts3_mean - ts4_mean, 3),
                 "dataset_cooling_power_cp_kw": round(cp_mean_kw, 4),
                 "dataset_cooling_efficiency_ce_pct": round(ce_mean_pct, 3),
+                "sensor_location_note": (
+                    "TS3, TS4, and FS2 are documented cooler-circuit measurements (PMC11729634); "
+                    "exact pipe locations of TS1 and TS2 are not itemized in public UCI documentation.txt."
+                ),
             },
         },
         "excluded_calculations": [
@@ -203,12 +210,21 @@ def analyze_cycle_engineering(
                 "reason": vol_eff_check["reason"],
             },
             {
+                "parameter": "Component-Specific Pump Differential Power (delta_p_pump * Q_pump_discharge)",
+                "status": "Excluded",
+                "reason": (
+                    "Public UCI documentation does not itemize suction vs. pump-outlet tap locations "
+                    "or pre-bypass pump discharge flow before internal leakage diversion; only working-circuit "
+                    "delivered power at PS2 and FS1 can be computed transparently."
+                ),
+            },
+            {
                 "parameter": "Dynamic/Kinematic Viscosity (mu, nu) & Laminar Leakage Flow Rate (Q_L)",
                 "status": "Excluded",
                 "reason": (
                     "Official dataset documentation does not provide hydraulic fluid ISO VG grade, "
                     "density/specific-heat tables, viscosity-temperature curve, or internal clearance geometry. "
-                    "Qualitatively, higher oil temperature (TS1) reduces fluid viscosity, which increases "
+                    "Qualitatively, higher oil temperature (TS1-TS4) reduces fluid viscosity, which increases "
                     "pressure-driven laminar leakage across fixed clearances (Q_L proportional to delta_p / mu)."
                 ),
             },

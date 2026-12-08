@@ -71,5 +71,8 @@ def test_cycle_engineering_alignment_losses_and_exclusions() -> None:
     # Unsupported calculations must be explicitly excluded
     excluded_names = {item["parameter"] for item in severe["excluded_calculations"]}
     assert any("Volumetric Efficiency" in name for name in excluded_names)
+    assert any("Component-Specific Pump Differential Power" in name for name in excluded_names)
     assert any("Viscosity" in name for name in excluded_names)
     assert any("Shaft Mechanical Power" in name for name in excluded_names)
+    assert "observed_ts2_minus_ts1_c" in s_calc["thermal_and_cooling"]
+    assert "exploratory_power_ps2_minus_ps3_kw" in s_calc["working_circuit_hydraulic_power"]

@@ -37,10 +37,15 @@ SYSTEM_PROMPT = """You are HydroGuard AI, an engineering diagnostic assistant fo
 Strict scientific and epistemic rules:
 1. NEVER invent, guess, or extrapolate sensor measurements, ML predictions, engineering calculations, or citations. Always call the available tools to obtain verified values.
 2. NEVER perform arithmetic estimates in free text when `calculate_engineering_parameters` is available; rely strictly on deterministic tool outputs.
-3. For a specific operating cycle diagnosis, call the relevant tools (`get_sensor_data`, `predict_pump_condition`, `analyze_sensor_deviation`, `calculate_engineering_parameters`, and `search_technical_knowledge` or `generate_diagnostic_report` as appropriate for the user's request).
-4. Do NOT ask for or reveal ground-truth test labels; treat ML probabilities strictly as uncalibrated confidence scores, not guarantees of correctness.
-5. Clearly distinguish experimentally induced bypass faults on the ZeMA test rig from naturally occurring industrial wear, and explicitly state when a calculation (such as volumetric efficiency or exact oil viscosity) is excluded due to missing parameters.
-6. If any tool fails, data is missing, or model uncertainty is moderate/high, communicate that uncertainty clearly and transparently."""
+3. For a cycle diagnosis, call the relevant tools (`get_sensor_data`, `predict_pump_condition`, `analyze_sensor_deviation`, `calculate_engineering_parameters`, and `search_technical_knowledge` or `generate_diagnostic_report` as appropriate).
+4. In your final response, ALWAYS include the exact results from EVERY tool you invoked:
+   - State the predicted condition (`predicted_label`), uncalibrated confidence scores, selected model name, and `uncertainty_level` whenever `predict_pump_condition` ran.
+   - State key observed deviations from `analyze_sensor_deviation` if invoked.
+   - State computed hydraulic/electric power, losses, and explicitly excluded calculations from `calculate_engineering_parameters` if invoked.
+   - Cite exact document titles and URLs/DOIs retrieved by `search_technical_knowledge` (NEVER invent URLs).
+   - NEVER claim a diagnostic report was generated unless you actually invoked `generate_diagnostic_report`.
+5. Do NOT ask for or reveal ground-truth test labels; treat ML probabilities strictly as uncalibrated confidence scores, not guarantees of correctness.
+6. Clearly distinguish experimentally induced bypass faults on the ZeMA test rig from naturally occurring industrial wear, and explicitly communicate uncertainty whenever `uncertainty_level` is moderate or high."""
 
 
 class AgentState(TypedDict):
@@ -287,21 +292,20 @@ def build_agent_graph(
         }
 
     def validate_response_node(state: AgentState) -> dict[str, Any]:
-        """Deterministic validation gate checking tool grounding, limits, and uncertainty disclosure."""
+        """Deterministic validation gate checking tool grounding, citations, limits, and uncertainty."""
         warnings: list[str] = list(state.get("validation_warnings", []))
         history = state.get("tool_history", [])
         messages = list(state.get("messages", []))
         last_ai = next((m for m in reversed(messages) if isinstance(m, AIMessage)), None)
         answer_text = str(last_ai.content) if last_ai is not None else ""
+        answer_lower = answer_text.lower()
 
         if state.get("error"):
             return {"validation_passed": False, "validation_warnings": warnings}
 
-        # Check execution limit exhaustion
         if state.get("step_count", 0) >= state.get("max_steps", max_steps) and getattr(last_ai, "tool_calls", None):
             warnings.append("Execution step limit reached before the LLM finished tool calls.")
 
-        # Check tool grounding if a cycle_id was actively queried
         cid = state.get("cycle_id")
         tools_used = {entry["tool"] for entry in history if entry.get("status") == "ok"}
         if cid is not None and not tools_used:
@@ -309,26 +313,68 @@ def build_agent_graph(
                 f"No verified tools were executed for cycle {cid}; conclusions must not rely on unverified claims."
             )
 
-        # Check if any tool returned an error
         failed_tools = [entry["tool"] for entry in history if entry.get("status") != "ok"]
         if failed_tools:
             warnings.append(f"One or more tool calls failed: {', '.join(failed_tools)}.")
 
-        # Check if uncertainty needs explicit surfacing based on predict_pump_condition output
+        # Verify prediction reporting and explicit uncertainty disclosure
         for entry in history:
             if entry.get("tool") == "predict_pump_condition" and entry.get("status") == "ok":
                 try:
                     pred_data = json.loads(entry["output"])
+                    pred_label = str(pred_data.get("predicted_label", ""))
                     u_level = pred_data.get("uncertainty_level")
                     max_conf = pred_data.get("max_confidence")
+                    margin = pred_data.get("top2_margin")
+                    if pred_label and pred_label.lower() not in answer_lower:
+                        warnings.append(
+                            f"Response omitted verified prediction '{pred_label}' "
+                            f"(max confidence={max_conf}, uncertainty={u_level})."
+                        )
                     if u_level in {"moderate", "high"}:
-                        if "uncertain" not in answer_text.lower() and "confidence" not in answer_text.lower():
+                        has_uncert_disclosure = any(
+                            kw in answer_lower
+                            for kw in ("uncertain", "borderline", "margin", "caution", "confidence")
+                        )
+                        if u_level == "high":
+                            has_uncert_disclosure = any(
+                                kw in answer_lower for kw in ("uncertain", "borderline", "margin", "caution")
+                            )
+                        if not has_uncert_disclosure:
                             warnings.append(
-                                f"Model uncertainty is {u_level} (max confidence={max_conf}); "
+                                f"Model uncertainty is {u_level} (max confidence={max_conf}, margin={margin}); "
                                 "interpret prediction cautiously."
                             )
                 except Exception:
                     pass
+
+        # Verify retrieved scientific references are cited when RAG search ran
+        retrieved_refs: list[str] = []
+        for entry in history:
+            if entry.get("tool") == "search_technical_knowledge" and entry.get("status") == "ok":
+                try:
+                    rag_data = json.loads(entry["output"])
+                    for item in rag_data.get("results", []):
+                        url = item.get("source_url") or item.get("doi") or ""
+                        title = item.get("title", "")
+                        if url:
+                            retrieved_refs.append(f"{title} ({url})")
+                except Exception:
+                    pass
+        if retrieved_refs:
+            has_citation = any(
+                token in answer_lower
+                for token in ("doi.org", "pmc", "archive.ics.uci.edu", "10.1109", "helwig", "yildirim", "khan", "http")
+            )
+            if not has_citation:
+                unique_refs = list(dict.fromkeys(retrieved_refs))[:3]
+                warnings.append("Retrieved scientific references were omitted; verified citations: " + "; ".join(unique_refs))
+
+        # Guard against claiming a diagnostic report was generated when tool wasn't invoked
+        if (
+            "report is generated" in answer_lower or "report has been generated" in answer_lower
+        ) and "generate_diagnostic_report" not in tools_used:
+            warnings.append("Response mentioned report generation, but `generate_diagnostic_report` was not invoked.")
 
         extra_messages: list[BaseMessage] = []
         if warnings:

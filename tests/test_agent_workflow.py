@@ -60,9 +60,10 @@ def test_agent_executes_multistep_tool_workflow_on_held_out_cycle() -> None:
             ),
             AIMessage(
                 content=(
-                    "Cycle 477 is classified as Severe leakage (confidence 0.9367, low uncertainty). "
+                    "Cycle 477 is classified as Severe leakage (confidence 0.9921, low uncertainty). "
                     "Working flow FS1 and system efficiency SE dropped significantly vs. healthy baselines, "
-                    "while volumetric efficiency remains excluded because pump displacement and speed are unknown."
+                    "while volumetric efficiency remains excluded because pump displacement and speed are unknown. "
+                    "Reference: https://doi.org/10.1109/I2MTC.2015.7151267"
                 )
             ),
         ]
@@ -132,22 +133,45 @@ def test_agent_enforces_execution_step_limit() -> None:
 
 
 def test_agent_validation_appends_uncertainty_warning_when_omitted() -> None:
-    # Cycle 505 is a genuine held-out cycle with high model uncertainty (margin=0.1133)
+    # Cycle 972 is a genuine held-out cycle with high model uncertainty (margin=0.0027)
     scripted = ScriptedToolCallingLLM(
         responses=[
             AIMessage(
                 content="",
-                tool_calls=[{"id": "u1", "name": "predict_pump_condition", "args": {"cycle_id": 505}}],
+                tool_calls=[{"id": "u1", "name": "predict_pump_condition", "args": {"cycle_id": 972}}],
             ),
-            # Deliberately omit any mention of uncertainty or confidence to test deterministic validation gate
-            AIMessage(content="Pump condition for cycle 505 is Severe leakage."),
+            # Deliberately include label without mentioning uncertainty/borderline/margin to test validation gate
+            AIMessage(content="Pump condition for cycle 972 is Weak leakage (score 0.5013)."),
         ]
     )
     agent = HydroGuardAgent(llm=scripted)
-    result = agent.ask("Predict cycle 505", thread_id="t-uncert")
+    result = agent.ask("Predict cycle 972", thread_id="t-uncert")
     assert result["validation_passed"] is False
     assert any("uncertainty" in w.lower() for w in result["validation_warnings"])
     assert "Deterministic Validation Notice" in result["answer"]
+
+
+def test_agent_validation_flags_missing_prediction_and_citations() -> None:
+    scripted = ScriptedToolCallingLLM(
+        responses=[
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {"id": "p1", "name": "predict_pump_condition", "args": {"cycle_id": 477}},
+                    {"id": "p2", "name": "search_technical_knowledge", "args": {"query": "pump internal leakage", "top_k": 2}},
+                ],
+            ),
+            # Deliberately omit predicted label and retrieved URLs + make phantom report claim
+            AIMessage(content="Power losses were elevated. A diagnostic report has been generated."),
+        ]
+    )
+    agent = HydroGuardAgent(llm=scripted)
+    result = agent.ask("Diagnose cycle 477", thread_id="t-ground")
+    assert result["validation_passed"] is False
+    joined = " ".join(result["validation_warnings"]).lower()
+    assert "omitted verified prediction" in joined
+    assert "references were omitted" in joined
+    assert "generate_diagnostic_report" in joined
 
 
 def test_agent_flags_ungrounded_response_when_no_tools_called() -> None:

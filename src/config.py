@@ -60,25 +60,27 @@ class SensorSpec:
         return self.sampling_hz * CYCLE_DURATION_SEC
 
 
-# Verified against UCI documentation.txt, description.txt, and Yildirim et al. (PMC11729634)
+# Verified against UCI documentation.txt, description.txt, and Yildirim et al. (PMC11729634).
+# Only channels explicitly linked in public documentation are tagged to a circuit;
+# exact tap locations for PS1, PS3, PS4-PS6, TS1, TS2, VS1 are not itemized in documentation.txt.
 SENSOR_SPECS: tuple[SensorSpec, ...] = (
-    SensorSpec("PS1", "Pressure", "bar", 100, "primary"),
-    SensorSpec("PS2", "Pressure", "bar", 100, "primary"),
-    SensorSpec("PS3", "Pressure", "bar", 100, "primary"),
-    SensorSpec("PS4", "Pressure", "bar", 100, "secondary"),
-    SensorSpec("PS5", "Pressure", "bar", 100, "secondary"),
-    SensorSpec("PS6", "Pressure", "bar", 100, "secondary"),
-    SensorSpec("EPS1", "Motor power", "W", 100, "primary"),
-    SensorSpec("FS1", "Volume flow", "l/min", 10, "primary"),
-    SensorSpec("FS2", "Volume flow", "l/min", 10, "secondary"),
-    SensorSpec("TS1", "Temperature", "°C", 1, "system"),
-    SensorSpec("TS2", "Temperature", "°C", 1, "system"),
-    SensorSpec("TS3", "Temperature", "°C", 1, "secondary"),
-    SensorSpec("TS4", "Temperature", "°C", 1, "secondary"),
-    SensorSpec("VS1", "Vibration", "mm/s", 1, "system"),
-    SensorSpec("CE", "Cooling efficiency (virtual)", "%", 1, "secondary", is_virtual=True),
-    SensorSpec("CP", "Cooling power (virtual)", "kW", 1, "secondary", is_virtual=True),
-    SensorSpec("SE", "Efficiency factor (virtual)", "%", 1, "primary", is_virtual=True),
+    SensorSpec("PS1", "Pressure", "bar", 100, "unspecified_tap"),
+    SensorSpec("PS2", "Pressure", "bar", 100, "primary_documented"),
+    SensorSpec("PS3", "Pressure", "bar", 100, "unspecified_tap"),
+    SensorSpec("PS4", "Pressure", "bar", 100, "unspecified_tap"),
+    SensorSpec("PS5", "Pressure", "bar", 100, "unspecified_tap"),
+    SensorSpec("PS6", "Pressure", "bar", 100, "unspecified_tap"),
+    SensorSpec("EPS1", "Motor power", "W", 100, "primary_documented"),
+    SensorSpec("FS1", "Volume flow", "l/min", 10, "primary_documented"),
+    SensorSpec("FS2", "Volume flow", "l/min", 10, "cooler_documented"),
+    SensorSpec("TS1", "Temperature", "°C", 1, "unspecified_tap"),
+    SensorSpec("TS2", "Temperature", "°C", 1, "unspecified_tap"),
+    SensorSpec("TS3", "Temperature", "°C", 1, "cooler_documented"),
+    SensorSpec("TS4", "Temperature", "°C", 1, "cooler_documented"),
+    SensorSpec("VS1", "Vibration", "mm/s", 1, "unspecified_tap"),
+    SensorSpec("CE", "Cooling efficiency (virtual)", "%", 1, "cooler_documented", is_virtual=True),
+    SensorSpec("CP", "Cooling power (virtual)", "kW", 1, "cooler_documented", is_virtual=True),
+    SensorSpec("SE", "Efficiency factor (virtual)", "%", 1, "primary_documented", is_virtual=True),
 )
 
 SENSOR_MAP: dict[str, SensorSpec] = {spec.name: spec for spec in SENSOR_SPECS}

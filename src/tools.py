@@ -37,16 +37,23 @@ logger = logging.getLogger(__name__)
 
 @lru_cache(maxsize=2)
 def _load_model_bundle(models_dir_str: str) -> tuple[Any, dict[str, Any]]:
-    """Load and cache the trained Random Forest pipeline and metadata."""
+    """Load and cache the training-CV-selected model pipeline and metadata."""
     models_dir = Path(models_dir_str)
-    model_path = models_dir / "pump_rf_model.joblib"
     meta_path = models_dir / "model_metadata.json"
-    if not model_path.is_file() or not meta_path.is_file():
+    if not meta_path.is_file():
+        raise FileNotFoundError(
+            f"Model metadata not found in {models_dir}. Run `python -m src.train` first."
+        )
+    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+    selected_name = metadata.get("selected_model_artifact", "pump_selected_model.joblib")
+    model_path = models_dir / selected_name
+    if not model_path.is_file():
+        model_path = models_dir / "pump_rf_model.joblib"
+    if not model_path.is_file():
         raise FileNotFoundError(
             f"Trained model artifacts not found in {models_dir}. Run `python -m src.train` first."
         )
     model = joblib.load(model_path)
-    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
     return model, metadata
 
 
@@ -99,12 +106,13 @@ def run_predict_pump_condition(
     processed_dir: Path = PROCESSED_DATA_DIR,
     models_dir: Path = MODELS_DIR,
 ) -> dict[str, Any]:
-    """Run trained Random Forest model inference for cycle_id without reading test labels."""
+    """Run training-CV-selected ML model inference for cycle_id without reading test labels."""
     cid = validate_cycle_id(cycle_id)
     row = get_cycle_feature_row(cid, processed_dir=processed_dir)
     model, metadata = _load_model_bundle(str(Path(models_dir).resolve()))
 
-    features = np.array([[float(row[col]) for col in FEATURE_COLUMNS]], dtype=np.float64)
+    model_cols = metadata.get("selected_model_feature_columns", FEATURE_COLUMNS)
+    features = np.array([[float(row[col]) for col in model_cols]], dtype=np.float64)
     if not np.all(np.isfinite(features)):
         raise ValueError(f"Cycle {cid} contains non-finite feature values.")
 
@@ -126,6 +134,11 @@ def run_predict_pump_condition(
     test_ids = set(metadata.get("test_cycle_ids", []))
     split_membership = "held_out_test" if cid in test_ids else "training"
 
+    selected_key = metadata.get("selected_model_key", "logreg_102")
+    selected_info = metadata.get("model_comparisons", {}).get(selected_key, {})
+    cv_f1 = selected_info.get("train_cv", {}).get("macro_f1_mean")
+    test_metrics = metadata.get("selected_model_test_metrics", metadata.get("random_forest_test_metrics", {}))
+
     top_features = metadata.get("top_feature_importances", [])[:6]
     key_observed = {
         item["feature"]: round(float(row[item["feature"]]), 4)
@@ -134,6 +147,8 @@ def run_predict_pump_condition(
 
     return {
         "cycle_id": cid,
+        "selected_model": metadata.get("selected_model_display_name", "Logistic Regression (All 102 Features)"),
+        "selection_basis": metadata.get("selection_criterion", "Training cross-validation macro F1"),
         "evaluation_split": split_membership,
         "predicted_class": pred_class,
         "predicted_label": pred_label,
@@ -145,10 +160,10 @@ def run_predict_pump_condition(
         "uncertainty_level": uncertainty_level,
         "top_model_drivers_observed": key_observed,
         "confidence_caveat": (
-            "Confidence scores are Random Forest class-vote proportions, not calibrated "
-            "guarantees of correctness. Held-out blockwise test accuracy is "
-            f"{metadata['random_forest_test_metrics']['accuracy']:.4f} "
-            f"(macro F1 {metadata['random_forest_test_metrics']['macro_f1']:.4f})."
+            f"Confidence scores are uncalibrated model probabilities from {metadata.get('selected_model_display_name', 'selected model')} "
+            f"(selected by training-CV macro F1 = {cv_f1}), not guaranteed probabilities of correctness. "
+            f"Held-out blockwise test accuracy is {test_metrics.get('accuracy', 0.0):.4f} "
+            f"(macro F1 {test_metrics.get('macro_f1', 0.0):.4f}, Brier {test_metrics.get('multiclass_brier_score', 0.0):.4f})."
         ),
     }
 
@@ -242,6 +257,9 @@ def run_search_technical_knowledge(
 ) -> dict[str, Any]:
     """Retrieve technical documentation and engineering references via FAISS."""
     hits = retrieve_knowledge(query=query, top_k=top_k)
+    for hit in hits:
+        ref_id = hit.get("source_url") or hit.get("doi") or hit.get("source_file")
+        hit["citation_string"] = f"{hit['title']} — {hit['citation']} ({ref_id})"
     return {
         "query": query,
         "num_results": len(hits),
@@ -314,11 +332,11 @@ def run_generate_diagnostic_report(
 
     report_md = f"""## HydroGuard AI Diagnostic Report — Cycle `{cid}`
 
-### 1. Pump Condition Assessment (Random Forest Classifier)
+### 1. Pump Condition Assessment ({pred.get('selected_model', 'Trained Classifier')})
 - **Predicted Condition:** `{pred['predicted_label']}` (Class `{pred['predicted_class']}`)
-- **Confidence Scores (vote proportions):** No leakage = `{pred['confidence_scores']['No leakage']:.3f}`, Weak leakage = `{pred['confidence_scores']['Weak leakage']:.3f}`, Severe leakage = `{pred['confidence_scores']['Severe leakage']:.3f}`
-- **Uncertainty Level:** `{pred['uncertainty_level']}` (margin = `{pred['top2_margin']:.3f}`, dataset split = `{pred['evaluation_split']}`)
-- **Important Caveat:** {pred['confidence_caveat']}
+- **Confidence Scores (uncalibrated):** No leakage = `{pred['confidence_scores']['No leakage']:.3f}`, Weak leakage = `{pred['confidence_scores']['Weak leakage']:.3f}`, Severe leakage = `{pred['confidence_scores']['Severe leakage']:.3f}`
+- **Uncertainty Level:** `{pred['uncertainty_level']}` (top-2 margin = `{pred['top2_margin']:.3f}`, dataset split = `{pred['evaluation_split']}`)
+- **Selection & Calibration Caveat:** {pred['confidence_caveat']}
 {uncertainty_note}
 ### 2. Comparison Against Healthy Training Baseline
 - **Reference Regime:** {dev['comparison_baseline']} (`n = {dev['healthy_reference_cycle_count']}` healthy training cycles)
@@ -329,7 +347,7 @@ def run_generate_diagnostic_report(
 - **Electric Motor Input (`EPS1`):** Mean `{elec['mean_power_kw']:.4f} kW`, Peak `{elec['peak_power_kw']:.4f} kW`, Cycle Energy `{elec['total_energy_kj']:.2f} kJ`
 - **Working-Circuit Hydraulic Power (`PS2 x FS1 / 600`):** Cycle Mean `{hyd['cycle_mean_power_ps2_kw']:.4f} kW`, Active-Phase Mean Flow `{hyd['active_phase_mean_flow_lpm']:.3f} L/min`, Active-Phase Mean Power `{hyd['active_phase_mean_hyd_power_kw']:.4f} kW`, Hydraulic Energy `{hyd['total_hydraulic_energy_kj']:.2f} kJ`
 - **Energy Conversion & Losses:** Electro-Hydraulic Power Ratio `{loss['electro_hydraulic_power_ratio_pct']:.2f}%` (Dataset `SE` mean `{loss['dataset_se_mean_pct']:.2f}%`), Unaccounted Power Loss `{loss['total_power_loss_kw']:.4f} kW` (`{loss['total_energy_dissipated_kj']:.2f} kJ` dissipated per 60 s cycle)
-- **Thermal & Cooling Circuit:** Tank `TS1 = {therm['ts1_mean_c']:.2f} °C`, `TS2 = {therm['ts2_mean_c']:.2f} °C` (`TS2 - TS1 = {therm['circuit_temp_rise_ts2_minus_ts1_c']:+.2f} °C`), Cooler Drop `TS3 - TS4 = {therm['cooler_temp_drop_ts3_minus_ts4_c']:+.2f} °C`, Cooling Power `CP = {therm['dataset_cooling_power_cp_kw']:.3f} kW`
+- **Thermal & Cooling Circuit:** `TS1 = {therm['ts1_mean_c']:.2f} °C`, `TS2 = {therm['ts2_mean_c']:.2f} °C` (`TS2 - TS1 = {therm['observed_ts2_minus_ts1_c']:+.2f} °C`), Cooler Drop `TS3 - TS4 = {therm['cooler_temp_drop_ts3_minus_ts4_c']:+.2f} °C`, Cooling Power `CP = {therm['dataset_cooling_power_cp_kw']:.3f} kW`
 
 ### 4. Excluded Calculations & Physical Limitations
 {excl_lines}

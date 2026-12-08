@@ -57,11 +57,12 @@ def test_tools_on_held_out_cycles_and_no_label_leakage(held_out_cid: int) -> Non
 
     eng_data = json.loads(calculate_engineering_parameters.invoke({"cycle_id": held_out_cid}))
     assert "working_circuit_hydraulic_power" in eng_data["calculated_parameters"]
-    assert len(eng_data["excluded_calculations"]) == 3
+    assert len(eng_data["excluded_calculations"]) == 4
 
 
-def test_high_uncertainty_cycle_505_flagged() -> None:
-    pred = json.loads(predict_pump_condition.invoke({"cycle_id": 505}))
+def test_high_uncertainty_held_out_cycle_972_flagged() -> None:
+    pred = json.loads(predict_pump_condition.invoke({"cycle_id": 972}))
+    assert pred["evaluation_split"] == "held_out_test"
     assert pred["uncertainty_level"] == "high"
     assert pred["top2_margin"] < 0.15
 
