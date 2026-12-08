@@ -22,6 +22,7 @@ from src.config import (
     LLM_TEMPERATURE,
     NUM_CYCLES,
     OLLAMA_BASE_URL,
+    OLLAMA_NUM_CTX,
     OPENAI_API_KEY,
     OPENAI_BASE_URL,
 )
@@ -122,6 +123,7 @@ def create_chat_model(
     model: str = LLM_MODEL,
     temperature: float = LLM_TEMPERATURE,
     ollama_base_url: str = OLLAMA_BASE_URL,
+    num_ctx: int = OLLAMA_NUM_CTX,
 ) -> BaseChatModel:
     """Instantiate the configured LangChain chat model supporting native tool calling."""
     if provider == "ollama":
@@ -129,6 +131,7 @@ def create_chat_model(
             model=model,
             base_url=ollama_base_url,
             temperature=temperature,
+            num_ctx=num_ctx,
         )
     if provider == "openai_compatible":
         kwargs: dict[str, Any] = {
